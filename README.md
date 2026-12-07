@@ -22,7 +22,7 @@ Tauri 2 · Rust (rusqlite, tokio) · Svelte 5 + TypeScript + Vite · Pretendard
 ```bash
 npm install
 npm run tauri dev        # 메뉴바에 ⚡︎ 아이콘이 뜸 (Dock 아이콘 없음). 클릭하면 팝오버
-npm run tauri build      # src-tauri/target/release/bundle/{macos,dmg}
+scripts/release.sh       # 릴리스: 유니버설 .app + DMG → release/  (서명·공증·설치 안내: docs/RELEASE.md)
 ```
 
 ```bash
@@ -72,4 +72,6 @@ design/                   아이콘 원본 SVG (`npx tauri icon design/app-icon.
 
 ## 다음 단계
 
-M2: 실제 알림 검증 진행 중 — 자동 확인 완료, 액션 버튼은 사람 확인 필요 ([docs/QA-M2.md](docs/QA-M2.md))
+- v0.1.0 준비 완료 ([CHANGELOG.md](CHANGELOG.md)) — ad-hoc 서명. 다른 맥에 배포하려면 Developer ID 서명·공증 필요 ([docs/RELEASE.md](docs/RELEASE.md))
+- 남은 수동 확인: 알림 액션 버튼 UX ([docs/QA-M2.md](docs/QA-M2.md))
+- M3(조건부): 액션 버튼 UX가 부족하면 UNUserNotificationCenter 브릿지

@@ -1,6 +1,8 @@
+<!-- 앱 아이콘 — 시안 07: 차콜 라운드 스퀘어 + -8° 기운 Shock Yellow 번개 (번개 폭 ≈ 타일의 54%) -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="#1C1C1E"/>
-  <g transform="translate(212 212) scale(6)">
-    <path d="M58 6 L20 56 L46 56 L40 94 L80 40 L54 40 Z" fill="#FFD60A" stroke="#FFD60A" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#1E1E20"/>
+  <rect x="103" y="103" width="818" height="818" rx="182" fill="none" stroke="#38383C" stroke-width="6"/>
+  <g transform="translate(512 512) rotate(-8) scale(18.6) translate(-12 -12)">
+    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="#FFD60A" stroke="#FFD60A" stroke-width="0.4" stroke-linejoin="round"/>
   </g>
 </svg>

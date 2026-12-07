@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Tauri가 생성하는 Info.plist에 병합된다 -->
+<plist version="1.0">
+<dict>
+  <!-- 메뉴바 전용 앱: 시작하는 순간부터 Dock·⌘Tab에 나타나지 않는다 (런타임 Accessory 전환 전 깜빡임 방지) -->
+  <key>LSUIElement</key>
+  <true/>
+  <!-- 알림 기본 스타일 = 알림(지속). 완료/오늘은 그만 버튼이 사라지지 않는다. 사용자가 시스템 설정에서 바꿀 수 있다 -->
+  <key>NSUserNotificationAlertStyle</key>
+  <string>alert</string>
+</dict>
+</plist>
