@@ -118,6 +118,15 @@ fn tick<R: Runtime>(app: &AppHandle<R>, now: NaiveDateTime) -> RepoResult<()> {
     Ok(())
 }
 
+/// 설정 화면의 "알림 테스트"
+pub fn send_test<R: Runtime>(app: &AppHandle<R>, sound: bool) -> tauri_plugin_notification::Result<()> {
+    let mut b = app.notification().builder().title("DailyShock").body("알림은 이렇게 와요 ⚡");
+    if sound {
+        b = b.sound(SOUND);
+    }
+    b.show()
+}
+
 fn send<R: Runtime>(app: &AppHandle<R>, notice: Notice, sound: bool, now: NaiveDateTime) -> tauri_plugin_notification::Result<()> {
     let mut b = app.notification().builder();
     b = match notice {

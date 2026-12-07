@@ -152,3 +152,17 @@ pub fn update_settings(app: AppHandle, state: State<AppState>, settings: Setting
 pub fn hide_popover(app: AppHandle) {
     tray::hide_popover(&app);
 }
+
+#[tauri::command]
+pub fn send_test_notification(app: AppHandle, state: State<AppState>) -> CmdResult<()> {
+    let sound = {
+        let conn = state.db.lock().map_err(err)?;
+        db::get_settings(&conn).map_err(err)?.sound_enabled
+    };
+    crate::scheduler::send_test(&app, sound).map_err(err)
+}
+
+#[tauri::command]
+pub fn quit_app(app: AppHandle) {
+    app.exit(0);
+}

@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>DailyShock preview</title>
+<!-- dev 전용: http://localhost:1420/src/dev/preview.html?v=list,done,detail=3,settings --><body style="margin:0;background:#888;display:flex;gap:20px;padding:20px">
+<script>
+const views = (new URLSearchParams(location.search).get('v') || '').split(',')
+for (const v of views) { const f = document.createElement('iframe'); f.src = '/?' + v; f.style.cssText = 'width:360px;height:520px;border:0;background:transparent'; document.body.append(f) }
+</script>

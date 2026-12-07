@@ -17,22 +17,27 @@ body {
 }
 
 body {
-  font: var(--fs-body);
+  font: var(--t-body);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
 }
 
 #app {
+  position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-window);
+  border-radius: var(--r-window);
   overflow: hidden;
-  -webkit-backdrop-filter: blur(30px) saturate(1.8);
-  backdrop-filter: blur(30px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+p {
+  margin: 0;
 }
 
 input,
@@ -40,6 +45,7 @@ textarea,
 button {
   font: inherit;
   color: inherit;
+  margin: 0;
 }
 
 input,
@@ -50,9 +56,101 @@ textarea {
 
 button {
   cursor: default;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button:disabled {
+  opacity: 0.4;
+}
+
+:focus {
+  outline: none;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* 텍스트 입력은 각자 포커스 스타일을 가진다 (링 이중 표시 방지) */
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* 공용 조각 */
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r);
+  color: var(--text-2);
+  transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.btn-primary {
+  height: 28px;
+  padding: 0 var(--md);
+  border-radius: var(--r);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--t-body-strong);
+}
+.btn-primary:hover {
+  filter: brightness(0.96);
+}
+
+.btn-secondary {
+  height: 28px;
+  padding: 0 var(--md);
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font: var(--t-body);
+}
+.btn-secondary:hover {
+  background: var(--surface-2);
+}
+
+.btn-text {
+  font: var(--t-body);
+  color: var(--text-2);
+}
+.btn-text:hover {
+  color: var(--text);
+}
+.btn-text.danger {
+  color: var(--danger);
+}
+
+.view-header {
+  height: var(--header-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm);
+  padding: 0 var(--lg);
+  border-bottom: 1px solid var(--border);
+}
+
+.view-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.section-label {
+  font: var(--t-label);
+  color: var(--text-2);
+  margin-bottom: var(--sm);
 }

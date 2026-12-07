@@ -26,21 +26,28 @@ npm run tauri build      # src-tauri/target/release/bundle/{macos,dmg}
 ```
 
 ```bash
+npm run dev                            # 브라우저 미리보기 (Tauri 없이, 샘플 데이터)
 npm run check                          # svelte-check + tsc
 (cd src-tauri && cargo test)           # 스케줄 로직·DB 단위 테스트
 ```
 
 - dev 모드 알림은 발신자가 **Terminal**로 표시됨 (번들 전이라 정상). 실제 앱 이름·액션 확인은 `npm run tauri build -- --debug` 후 `.app` 실행.
+- 브라우저 미리보기: `npm run dev` 후 http://localhost:1420 — Tauri 밖이면 `src/dev/mock.ts`가 가짜 백엔드로 붙는다 (프로덕션 빌드엔 안 들어감).
+  상태 지정: `/?done` `/?empty` `/?toast` `/?detail=3` `/?settings`, 여러 화면 나란히: `/src/dev/preview.html?v=list,done,detail=3,settings`
 - DB: `~/Library/Application Support/com.boss.dailyshock/dailyshock-dev.db` (release는 `dailyshock.db`)
 
 ## 구조
 
 ```
 src/                      프론트엔드 (표시만 담당)
-  App.svelte              M0 임시 화면 — 디자인 확정 후 views/로 교체
+  App.svelte              화면 전환 (목록 / 상세 / 설정), Rust 이벤트 구독
+  views/                  ListView · DetailView · SettingsView
+  components/             TaskRow, DoneRow, HeatBadge, TimeChips(시각 피커), WeekdayPicker, Segmented, Toggle, Toast, Icon
   lib/api.ts              Rust 커맨드·이벤트 타입 래퍼
+  lib/store.svelte.ts     전역 상태 (Rust에서 받은 사본 + 탭·토스트)
   lib/format.ts           경과일·다음 알림·요일 표시
-  styles/tokens.css       디자인 토큰 (DESIGN_PROMPT.md §③)
+  styles/tokens.css       디자인 토큰 (Stitch 시안 기준)
+  dev/                    브라우저 미리보기용 목업 (dev 전용)
 src-tauri/src/            백엔드 (상태·알림 로직 전부)
   lib.rs                  앱 조립: 플러그인, Accessory 정책, 알림 액션 처리
   schedule.rs             순수 함수: 슬롯 계산, 틱 계획, 경과일·압박 단계, 알림 문구
@@ -50,8 +57,14 @@ src-tauri/src/            백엔드 (상태·알림 로직 전부)
   commands.rs             웹뷰 커맨드, 변경 시 tasks:changed + 메뉴바 개수 갱신
   tray.rs                 메뉴바 아이콘·메뉴, 팝오버 토글/블러 숨김
 design/                   아이콘 원본 SVG (`npx tauri icon design/app-icon.svg`)
+  stitch/01-list.html     Stitch 시안 원본 (① 목록)
 ```
+
+## 디자인 메모
+
+- ① 목록은 Stitch 시안 그대로. ② 상세·③ 설정은 시안이 없어 같은 토큰·컴포넌트로 구성 — 시안이 나오면 맞출 것.
+- 시안과 다른 점: 글꼴은 Noto Sans KR(Google Fonts) 대신 로컬 번들 Pretendard (오프라인·CSP), 라이트 모드 `오늘` 배지 배경을 한 단계 진하게(#E5E5E7).
 
 ## 다음 단계
 
-M1: 디자인 시안 반영 — 목록/상세/설정 화면, 완료 애니메이션·실행 취소, 키보드 조작 (PRD §9)
+M2: 실제 알림 검증 (`tauri build --debug`로 .app 만들어 액션 버튼 UX 확인), 첫 실행 온보딩 (PRD §9)

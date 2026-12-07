@@ -21,6 +21,8 @@ export interface Task {
   snoozedToday: boolean
   /** 'YYYY-MM-DDTHH:MM:SS' */
   nextAlarmAt: string | null
+  /** 최근 30일 알림 횟수 */
+  sentCount: number
 }
 
 export interface TaskPatch {
@@ -53,6 +55,8 @@ export const api = {
   getSettings: () => invoke<Settings>('get_settings'),
   updateSettings: (settings: Settings) => invoke<Settings>('update_settings', { settings }),
   hidePopover: () => invoke<void>('hide_popover'),
+  sendTestNotification: () => invoke<void>('send_test_notification'),
+  quitApp: () => invoke<void>('quit_app'),
 }
 
 export const events = {

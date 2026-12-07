@@ -97,6 +97,8 @@ pub fn run() {
             commands::get_settings,
             commands::update_settings,
             commands::hide_popover,
+            commands::send_test_notification,
+            commands::quit_app,
         ])
         .run(tauri::generate_context!())
         .expect("error while running DailyShock");

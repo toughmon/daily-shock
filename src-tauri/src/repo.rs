@@ -41,6 +41,8 @@ pub struct TaskView {
     pub snoozed_today: bool,
     /// 'YYYY-MM-DDTHH:MM:SS', 진행중일 때만
     pub next_alarm_at: Option<String>,
+    /// 최근 30일 발송 횟수 (오래된 기록은 앱 시작 시 정리됨)
+    pub sent_count: i64,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -145,6 +147,12 @@ fn load_snoozes(conn: &Connection, from: NaiveDate) -> DbResult<HashMap<String, 
     Ok(map)
 }
 
+fn load_sent_counts(conn: &Connection) -> DbResult<HashMap<String, i64>> {
+    let mut stmt = conn.prepare("SELECT task_id, COUNT(*) FROM notification_log GROUP BY task_id")?;
+    let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
+    rows.collect()
+}
+
 fn to_schedule(row: &Row, alarms: &[String], snoozed: HashSet<NaiveDate>) -> TaskSchedule {
     TaskSchedule {
         id: row.id.clone(),
@@ -183,6 +191,7 @@ pub fn list_tasks(conn: &Connection, completed: bool, now: NaiveDateTime) -> DbR
     let rows = load_rows(conn, where_sql, &[])?;
     let alarms = load_alarms(conn)?;
     let mut snoozes = load_snoozes(conn, now.date())?;
+    let sent = load_sent_counts(conn)?;
     let dnd = dnd_from(&db::get_settings(conn)?);
     // 오래된 것이 위 (PRD F1-9): created_at 오름차순 = 경과일 내림차순
     Ok(rows
@@ -190,7 +199,7 @@ pub fn list_tasks(conn: &Connection, completed: bool, now: NaiveDateTime) -> DbR
         .map(|r| {
             let a = alarms.get(&r.id).cloned().unwrap_or_default();
             let s = to_schedule(r, &a, snoozes.remove(&r.id).unwrap_or_default());
-            view(r, a, &s, now, &dnd)
+            view(r, a, &s, now, &dnd, sent.get(&r.id).copied().unwrap_or(0))
         })
         .collect())
 }
@@ -201,10 +210,11 @@ pub fn get_task(conn: &Connection, id: &str, now: NaiveDateTime) -> RepoResult<T
     let sn = load_snoozes(conn, now.date())?.remove(id).unwrap_or_default();
     let s = to_schedule(&row, &a, sn);
     let dnd = dnd_from(&db::get_settings(conn)?);
-    Ok(view(&row, a, &s, now, &dnd))
+    let sent = load_sent_counts(conn)?.remove(id).unwrap_or(0);
+    Ok(view(&row, a, &s, now, &dnd, sent))
 }
 
-fn view(r: &Row, alarms: Vec<String>, s: &TaskSchedule, now: NaiveDateTime, dnd: &Dnd) -> TaskView {
+fn view(r: &Row, alarms: Vec<String>, s: &TaskSchedule, now: NaiveDateTime, dnd: &Dnd, sent_count: i64) -> TaskView {
     let end = r
         .completed_at
         .as_deref()
@@ -225,6 +235,7 @@ fn view(r: &Row, alarms: Vec<String>, s: &TaskSchedule, now: NaiveDateTime, dnd:
         heat: schedule::heat(elapsed),
         snoozed_today: s.snoozed.contains(&now.date()),
         next_alarm_at: active.then(|| schedule::next_alarm(s, now, dnd)).flatten().map(fmt_dt),
+        sent_count,
     }
 }
 

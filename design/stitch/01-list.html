@@ -1,0 +1,455 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyShock — ① 목록 (진행중 · 완료)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'shock-yellow': '#FFD60A',
+        'on-shock-yellow': '#1D1D1F',
+        'heat-0': '#8E8E93',
+        'heat-1': '#FFD60A',
+        'heat-2': '#FF9F0A',
+        'light-bg': '#F6F6F6',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-secondary': '#EFEFF0',
+        'light-on-surface-secondary': '#65656A',
+        'light-border': '#E5E5E7',
+        'light-accent-ink': '#B38F00',
+        'light-heat-3': '#D43128',
+        'light-danger': '#D43128',
+        'light-success': '#24883D',
+        'light-canvas-bg': '#ECECEE',
+        'dark-bg': '#1E1E20',
+        'dark-surface': '#2A2A2D',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-secondary': '#353539',
+        'dark-on-surface-secondary': '#9D9DA1',
+        'dark-border': '#38383C',
+        'dark-accent-ink': '#FFD60A',
+        'dark-heat-3': '#FF453A',
+        'dark-danger': '#FF6961',
+        'dark-success': '#30D158',
+        'dark-canvas-bg': '#141416',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'group': '10px',
+        'window': '12px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'badge': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'badge-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'fast': '120ms',
+        'standard': '200ms',
+        'complete-collapse': '400ms',
+      },
+      transitionDelay: {
+        'fast': '0ms',
+        'standard': '0ms',
+        'complete-collapse': '0ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'standard': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'complete-collapse': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .popover-shadow-light { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06); }
+    .popover-shadow-dark { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25); }
+    .vibrancy-light { background-color: rgba(246, 246, 246, 0.92); backdrop-filter: blur(20px); }
+    .vibrancy-dark { background-color: rgba(30, 30, 32, 0.92); backdrop-filter: blur(20px); }
+  </style>
+</head>
+<body class="bg-light-canvas-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col items-center justify-center p-xl gap-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="w-full max-w-4xl flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-light-accent-ink" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">DailyShock — ① 목록 (진행중 · 완료)</h1>
+      </div>
+      <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">360 × 520pt · Light &amp; Dark Side-by-Side</span>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-2 gap-2xl items-start">
+      <!-- LIGHT MODE POPOVER -->
+      <section class="flex flex-col items-center gap-md">
+        <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Light Mode</span>
+
+        <div class="vibrancy-light popover-shadow-light rounded-window border border-light-border flex flex-col overflow-hidden" style="width: 360px; height: 520px;">
+          <!-- Header (44px) -->
+          <header class="px-lg flex items-center justify-between shrink-0 border-b border-light-border" style="height: 44px;">
+            <div class="inline-flex items-center p-xs rounded bg-light-surface-secondary border border-light-border" role="tablist" aria-label="목록 필터">
+              <button type="button" role="tab" aria-selected="true" data-tab="active" data-mode="light" class="tab-btn px-md py-xs rounded-sm bg-light-surface text-light-on-surface font-body text-body-strong tabular-nums shadow-sm">
+                <span data-design-text-token="body-strong">진행중 5</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-tab="done" data-mode="light" class="tab-btn px-md py-xs rounded-sm text-light-on-surface-secondary font-body text-body-md hover:text-light-on-surface">
+                <span data-design-text-token="body-md">완료</span>
+              </button>
+            </div>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="설정" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-secondary hover:bg-light-surface-secondary hover:text-light-on-surface transition-colors duration-fast ease-fast">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </header>
+
+          <!-- Active List Panel -->
+          <div id="light-panel-active" class="flex-1 overflow-y-auto px-sm py-sm flex flex-col gap-xs">
+            <!-- Row 1: 12일째 (Stage 3 + 2pt red left bar) -->
+            <div class="relative flex items-center gap-md px-sm rounded hover:bg-light-surface-secondary transition-colors duration-fast ease-fast" style="min-height: 52px;">
+              <span class="absolute left-0 top-sm bottom-sm w-1 rounded-pill bg-light-heat-3" aria-hidden="true"></span>
+              <button type="button" aria-label="치과 예약 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-light-on-surface-secondary hover:border-light-on-surface transition-colors duration-fast"></button>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">치과 예약</p>
+                <p class="font-label text-label-sm text-light-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">다음 13:00 · 매일</p>
+              </div>
+              <span data-component-id="badge-heat-3" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center justify-center gap-xs h-5 px-sm rounded-pill bg-light-heat-3 text-light-surface font-badge text-badge-sm tabular-nums shrink-0">
+                <span data-design-text-token="badge-sm">12일째</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </span>
+            </div>
+
+            <!-- Row 2: 5일째 (Stage 2) -->
+            <div class="flex items-center gap-md px-sm rounded hover:bg-light-surface-secondary transition-colors duration-fast ease-fast" style="min-height: 52px;">
+              <button type="button" aria-label="자동차 보험 갱신 서류 보내기 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-light-on-surface-secondary hover:border-light-on-surface transition-colors duration-fast"></button>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">자동차 보험 갱신 서류 보내기</p>
+                <p class="font-label text-label-sm text-light-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">다음 18:00 · 평일</p>
+              </div>
+              <span data-component-id="badge-heat-2" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-heat-2 text-on-shock-yellow font-badge text-badge-sm tabular-nums shrink-0">
+                <span data-design-text-token="badge-sm">5일째</span>
+              </span>
+            </div>
+
+            <!-- Row 3: 3일째 (Hover State showing Moon + Chevron) -->
+            <div class="flex items-center gap-md px-sm rounded bg-light-surface-secondary" style="min-height: 52px;">
+              <button type="button" aria-label="보고서 쓰기 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-light-on-surface-secondary"></button>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">보고서 쓰기</p>
+                <p class="font-label text-label-sm text-light-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">다음 13:00 · 평일 · 메모</p>
+              </div>
+              <div class="flex items-center gap-xs shrink-0">
+                <button type="button" aria-label="오늘은 그만" class="inline-flex items-center justify-center w-6 h-6 rounded text-light-on-surface-secondary hover:text-light-on-surface">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                </button>
+                <span data-component-id="badge-heat-1" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-heat-1 text-on-shock-yellow font-badge text-badge-sm tabular-nums">
+                  <span data-design-text-token="badge-sm">3일째</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-light-on-surface-secondary" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Row 4: Snoozed ("오늘은 그만" state) -->
+            <div class="flex items-center gap-md px-sm rounded hover:bg-light-surface-secondary transition-colors duration-fast ease-fast" style="min-height: 52px;">
+              <button type="button" aria-label="엄마한테 전화 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-light-border opacity-50"></button>
+              <div class="flex-1 min-w-0 opacity-50">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">엄마한테 전화</p>
+                <p class="font-label text-label-sm text-light-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">내일 09:00에 다시</p>
+              </div>
+              <div class="flex items-center gap-xs shrink-0">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="text-light-on-surface-secondary" aria-label="오늘은 그만 상태">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span data-component-id="badge-heat-0" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-light-surface-secondary text-light-on-surface-secondary font-badge text-badge-sm tabular-nums">
+                  <span data-design-text-token="badge-sm">오늘</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Row 5: Keyboard Selected (Shock Yellow Focus Ring) -->
+            <div class="flex items-center gap-md px-sm rounded bg-light-surface ring-2 ring-shock-yellow" style="min-height: 52px;">
+              <button type="button" aria-label="책상 정리 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-light-on-surface-secondary"></button>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">책상 정리</p>
+                <p class="font-label text-label-sm text-light-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">다음 09:00 · 주말</p>
+              </div>
+              <span data-component-id="badge-heat-0" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-light-surface-secondary text-light-on-surface-secondary font-badge text-badge-sm tabular-nums shrink-0">
+                <span data-design-text-token="badge-sm">오늘</span>
+              </span>
+            </div>
+
+            <!-- Undo Toast Preview -->
+            <div class="mt-auto pt-sm">
+              <div class="flex items-center justify-between px-md py-sm rounded bg-light-on-surface text-light-surface">
+                <span class="font-body text-body-md" data-design-text-token="body-md">완료했어요 · 실행 취소 ⌘Z</span>
+                <button type="button" class="font-body text-body-strong text-shock-yellow" data-design-text-token="body-strong">실행 취소</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Done List Panel (Hidden by default) -->
+          <div id="light-panel-done" class="hidden flex-1 overflow-y-auto px-sm py-sm flex flex-col gap-xs">
+            <div class="flex items-center gap-md px-sm rounded bg-light-surface-secondary" style="min-height: 52px;">
+              <span class="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-pill bg-light-surface-secondary border border-light-border text-light-on-surface-secondary">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-light-on-surface-secondary line-through truncate" data-design-text-token="title-md">여권 사진 찍기</p>
+                <p class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">4일 만에 완료</p>
+              </div>
+              <button type="button" class="font-label text-label-sm text-light-on-surface hover:underline shrink-0" data-design-text-token="label-sm">되살리기</button>
+            </div>
+            <div class="flex items-center gap-md px-sm rounded hover:bg-light-surface-secondary" style="min-height: 52px;">
+              <span class="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-pill bg-light-surface-secondary border border-light-border text-light-on-surface-secondary">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-light-on-surface-secondary line-through truncate" data-design-text-token="title-md">넷플릭스 해지</p>
+                <p class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">1일 만에 완료</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Bar (48px) -->
+          <footer id="light-footer-active" class="px-lg flex items-center shrink-0 border-t border-light-border" style="height: 48px;">
+            <div data-component-id="input-field-quick-add" data-component-type="input-field" data-component-variant="text" class="w-full flex items-center justify-between gap-sm h-9 px-md rounded bg-light-surface border border-light-border focus-within:ring-2 focus-within:ring-shock-yellow">
+              <input type="text" placeholder="+ 할 일 추가" aria-label="할 일 추가" class="w-full bg-transparent border-none p-0 text-body-md text-light-on-surface placeholder:text-light-on-surface-secondary focus:ring-0">
+              <div class="flex items-center gap-xs shrink-0 text-label-sm text-light-on-surface-secondary tabular-nums">
+                <span data-design-text-token="label-sm">09·13·18</span>
+                <span data-design-text-token="label-sm" class="px-[4px] py-0 rounded-sm bg-light-surface-secondary">⏎</span>
+              </div>
+            </div>
+          </footer>
+          <footer id="light-footer-done" class="hidden px-lg flex items-center justify-center shrink-0 border-t border-light-border" style="height: 48px;">
+            <button type="button" class="font-body text-body-md text-light-on-surface-secondary hover:text-light-danger" data-design-text-token="body-md">완료 목록 비우기</button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- DARK MODE POPOVER -->
+      <section class="flex flex-col items-center gap-md">
+        <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Dark Mode</span>
+
+        <div class="vibrancy-dark popover-shadow-dark rounded-window border border-dark-border flex flex-col overflow-hidden text-dark-on-surface" style="width: 360px; height: 520px;">
+          <!-- Header (44px) -->
+          <header class="px-lg flex items-center justify-between shrink-0 border-b border-dark-border" style="height: 44px;">
+            <div class="inline-flex items-center p-xs rounded bg-dark-surface border border-dark-border" role="tablist" aria-label="목록 필터">
+              <button type="button" role="tab" aria-selected="true" data-tab="active" data-mode="dark" class="tab-btn px-md py-xs rounded-sm bg-dark-surface-secondary text-dark-on-surface font-body text-body-strong tabular-nums">
+                <span data-design-text-token="body-strong">진행중 5</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-tab="done" data-mode="dark" class="tab-btn px-md py-xs rounded-sm text-dark-on-surface-secondary font-body text-body-md hover:text-dark-on-surface">
+                <span data-design-text-token="body-md">완료</span>
+              </button>
+            </div>
+            <button data-component-type="button" data-component-variant="icon" type="button" aria-label="설정" class="inline-flex items-center justify-center w-7 h-7 rounded text-dark-on-surface-secondary hover:bg-dark-surface-secondary hover:text-dark-on-surface transition-colors duration-fast ease-fast">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </header>
+
+          <!-- Active List Panel -->
+          <div id="dark-panel-active" class="flex-1 overflow-y-auto px-sm py-sm flex flex-col gap-xs">
+            <!-- Row 1: 12일째 -->
+            <div class="relative flex items-center gap-md px-sm rounded hover:bg-dark-surface-secondary transition-colors duration-fast ease-fast" style="min-height: 52px;">
+              <span class="absolute left-0 top-sm bottom-sm w-1 rounded-pill bg-dark-heat-3" aria-hidden="true"></span>
+              <button type="button" aria-label="치과 예약 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-dark-on-surface-secondary hover:border-dark-on-surface transition-colors duration-fast"></button>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">치과 예약</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">다음 13:00 · 매일</p>
+              </div>
+              <span data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center justify-center gap-xs h-5 px-sm rounded-pill bg-dark-heat-3 text-on-shock-yellow font-badge text-badge-sm tabular-nums shrink-0">
+                <span data-design-text-token="badge-sm">12일째</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </span>
+            </div>
+
+            <!-- Row 2: 5일째 -->
+            <div class="flex items-center gap-md px-sm rounded hover:bg-dark-surface-secondary transition-colors duration-fast ease-fast" style="min-height: 52px;">
+              <button type="button" aria-label="자동차 보험 갱신 서류 보내기 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-dark-on-surface-secondary hover:border-dark-on-surface transition-colors duration-fast"></button>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">자동차 보험 갱신 서류 보내기</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">다음 18:00 · 평일</p>
+              </div>
+              <span data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-heat-2 text-on-shock-yellow font-badge text-badge-sm tabular-nums shrink-0">
+                <span data-design-text-token="badge-sm">5일째</span>
+              </span>
+            </div>
+
+            <!-- Row 3: 3일째 (Hover State) -->
+            <div class="flex items-center gap-md px-sm rounded bg-dark-surface-secondary" style="min-height: 52px;">
+              <button type="button" aria-label="보고서 쓰기 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-dark-on-surface-secondary"></button>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">보고서 쓰기</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">다음 13:00 · 평일 · 메모</p>
+              </div>
+              <div class="flex items-center gap-xs shrink-0">
+                <button type="button" aria-label="오늘은 그만" class="inline-flex items-center justify-center w-6 h-6 rounded text-dark-on-surface-secondary hover:text-dark-on-surface">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                </button>
+                <span data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-heat-1 text-on-shock-yellow font-badge text-badge-sm tabular-nums">
+                  <span data-design-text-token="badge-sm">3일째</span>
+                </span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-dark-on-surface-secondary" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Row 4: Snoozed -->
+            <div class="flex items-center gap-md px-sm rounded hover:bg-dark-surface-secondary transition-colors duration-fast ease-fast" style="min-height: 52px;">
+              <button type="button" aria-label="엄마한테 전화 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-dark-border opacity-50"></button>
+              <div class="flex-1 min-w-0 opacity-50">
+                <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">엄마한테 전화</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">내일 09:00에 다시</p>
+              </div>
+              <div class="flex items-center gap-xs shrink-0">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="text-dark-on-surface-secondary" aria-label="오늘은 그만 상태">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-dark-surface-secondary text-dark-on-surface-secondary font-badge text-badge-sm tabular-nums">
+                  <span data-design-text-token="badge-sm">오늘</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Row 5: Keyboard Selected -->
+            <div class="flex items-center gap-md px-sm rounded bg-dark-surface ring-2 ring-shock-yellow" style="min-height: 52px;">
+              <button type="button" aria-label="책상 정리 완료" class="task-check shrink-0 w-5 h-5 rounded-pill border border-dark-on-surface-secondary"></button>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">책상 정리</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums truncate" data-design-text-token="label-sm">다음 09:00 · 주말</p>
+              </div>
+              <span data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-dark-surface-secondary text-dark-on-surface-secondary font-badge text-badge-sm tabular-nums shrink-0">
+                <span data-design-text-token="badge-sm">오늘</span>
+              </span>
+            </div>
+
+            <!-- Undo Toast Preview -->
+            <div class="mt-auto pt-sm">
+              <div class="flex items-center justify-between px-md py-sm rounded bg-dark-surface border border-dark-border text-dark-on-surface">
+                <span class="font-body text-body-md" data-design-text-token="body-md">완료했어요 · 실행 취소 ⌘Z</span>
+                <button type="button" class="font-body text-body-strong text-shock-yellow" data-design-text-token="body-strong">실행 취소</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Done List Panel (Hidden by default) -->
+          <div id="dark-panel-done" class="hidden flex-1 overflow-y-auto px-sm py-sm flex flex-col gap-xs">
+            <div class="flex items-center gap-md px-sm rounded bg-dark-surface-secondary" style="min-height: 52px;">
+              <span class="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface-secondary">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface-secondary line-through truncate" data-design-text-token="title-md">여권 사진 찍기</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">4일 만에 완료</p>
+              </div>
+              <button type="button" class="font-label text-label-sm text-dark-on-surface hover:underline shrink-0" data-design-text-token="label-sm">되살리기</button>
+            </div>
+            <div class="flex items-center gap-md px-sm rounded hover:bg-dark-surface-secondary" style="min-height: 52px;">
+              <span class="inline-flex items-center justify-center shrink-0 w-5 h-5 rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface-secondary">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface-secondary line-through truncate" data-design-text-token="title-md">넷플릭스 해지</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">1일 만에 완료</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Bar (48px) -->
+          <footer id="dark-footer-active" class="px-lg flex items-center shrink-0 border-t border-dark-border" style="height: 48px;">
+            <div data-component-type="input-field" data-component-variant="text" class="w-full flex items-center justify-between gap-sm h-9 px-md rounded bg-dark-surface border border-dark-border focus-within:ring-2 focus-within:ring-shock-yellow">
+              <input type="text" placeholder="+ 할 일 추가" aria-label="할 일 추가" class="w-full bg-transparent border-none p-0 text-body-md text-dark-on-surface placeholder:text-dark-on-surface-secondary focus:ring-0">
+              <div class="flex items-center gap-xs shrink-0 text-label-sm text-dark-on-surface-secondary tabular-nums">
+                <span data-design-text-token="label-sm">09·13·18</span>
+                <span data-design-text-token="label-sm" class="px-[4px] py-0 rounded-sm bg-dark-surface-secondary">⏎</span>
+              </div>
+            </div>
+          </footer>
+          <footer id="dark-footer-done" class="hidden px-lg flex items-center justify-center shrink-0 border-t border-dark-border" style="height: 48px;">
+            <button type="button" class="font-body text-body-md text-dark-on-surface-secondary hover:text-dark-danger" data-design-text-token="body-md">완료 목록 비우기</button>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        const tab = btn.dataset.tab;
+        const activePanel = document.getElementById(`${mode}-panel-active`);
+        const donePanel = document.getElementById(`${mode}-panel-done`);
+        const activeFooter = document.getElementById(`${mode}-footer-active`);
+        const doneFooter = document.getElementById(`${mode}-footer-done`);
+
+        if (tab === 'active') {
+          activePanel.classList.remove('hidden');
+          donePanel.classList.add('hidden');
+          activeFooter.classList.remove('hidden');
+          doneFooter.classList.add('hidden');
+        } else {
+          activePanel.classList.add('hidden');
+          donePanel.classList.remove('hidden');
+          activeFooter.classList.add('hidden');
+          doneFooter.classList.remove('hidden');
+        }
+
+        document.querySelectorAll(`.tab-btn[data-mode="${mode}"]`).forEach(sibling => {
+          const isSelected = sibling.dataset.tab === tab;
+          sibling.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          if (mode === 'light') {
+            sibling.className = isSelected
+              ? 'tab-btn px-md py-xs rounded-sm bg-light-surface text-light-on-surface font-body text-body-strong tabular-nums shadow-sm'
+              : 'tab-btn px-md py-xs rounded-sm text-light-on-surface-secondary font-body text-body-md hover:text-light-on-surface';
+          } else {
+            sibling.className = isSelected
+              ? 'tab-btn px-md py-xs rounded-sm bg-dark-surface-secondary text-dark-on-surface font-body text-body-strong tabular-nums'
+              : 'tab-btn px-md py-xs rounded-sm text-dark-on-surface-secondary font-body text-body-md hover:text-dark-on-surface';
+          }
+        });
+      });
+    });
+  </script>
+
+
+</body></html>
