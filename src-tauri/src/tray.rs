@@ -1,6 +1,6 @@
 //! 메뉴바 아이콘과 팝오버 창.
 
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
@@ -52,7 +52,13 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 }
 
 /// 메뉴바 아이콘 옆 미완료 개수
+/// 마지막으로 표시한 개수. 매 틱 호출되므로 바뀔 때만 메뉴바를 건드린다.
+static SHOWN_COUNT: AtomicUsize = AtomicUsize::new(usize::MAX);
+
 pub fn set_count<R: Runtime>(app: &AppHandle<R>, count: usize) {
+    if SHOWN_COUNT.swap(count, Ordering::Relaxed) == count {
+        return;
+    }
     if let Some(tray) = app.tray_by_id(TRAY_ID) {
         let title = (count > 0).then(|| count.to_string());
         let _ = tray.set_title(title);

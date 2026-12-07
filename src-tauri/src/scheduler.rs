@@ -87,7 +87,7 @@ enum Notice {
 
 fn tick<R: Runtime>(app: &AppHandle<R>, now: NaiveDateTime) -> RepoResult<()> {
     let state = app.state::<AppState>();
-    let (notices, sound) = {
+    let (notices, sound, active) = {
         let conn = state.db.lock().expect("db lock poisoned");
         let settings = db::get_settings(&conn)?;
         let dnd = repo::dnd_from(&settings);
@@ -136,8 +136,11 @@ fn tick<R: Runtime>(app: &AppHandle<R>, now: NaiveDateTime) -> RepoResult<()> {
         }
 
         db::set_last_tick(&conn, now)?;
-        (notices, settings.sound_enabled)
+        // 앱 밖에서 DB가 바뀌어도(테스트 스크립트 등) 메뉴바 숫자가 1분 안에 맞춰지도록 매 틱 다시 센다
+        let active = repo::active_count(&conn)?;
+        (notices, settings.sound_enabled, active)
     };
+    crate::tray::set_count(app, active);
 
     for n in notices {
         if let Err(e) = send(app, n, sound, now) {
