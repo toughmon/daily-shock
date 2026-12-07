@@ -34,6 +34,7 @@ npm run check                          # svelte-check + tsc
 - dev 모드 알림은 발신자가 **Terminal**로 표시됨 (번들 전이라 정상). 실제 앱 이름·액션 확인은 `npm run tauri build -- --debug` 후 `.app` 실행.
 - 브라우저 미리보기: `npm run dev` 후 http://localhost:1420 — Tauri 밖이면 `src/dev/mock.ts`가 가짜 백엔드로 붙는다 (프로덕션 빌드엔 안 들어감).
   상태 지정: `/?done` `/?empty` `/?toast` `/?detail=3` `/?settings` `/?onboarding`, 여러 화면 나란히: `/src/dev/preview.html?v=list,done,detail=3,settings`
+- 알림 수동 테스트: `scripts/notify-test.sh seed|status|clean` — 실행 중인 debug 앱의 dev DB에 단일·묶음·놓친 알림 상황을 만든다. 절차는 [docs/QA-M2.md](docs/QA-M2.md)
 - DB: `~/Library/Application Support/com.boss.dailyshock/dailyshock-dev.db` (release는 `dailyshock.db`)
 
 ## 구조
@@ -71,4 +72,4 @@ design/                   아이콘 원본 SVG (`npx tauri icon design/app-icon.
 
 ## 다음 단계
 
-M2: 실제 알림 검증 — `tauri build --debug`로 .app을 만들어 권한 요청·액션 버튼 UX 확인 (PRD §9)
+M2: 실제 알림 검증 진행 중 — 자동 확인 완료, 액션 버튼은 사람 확인 필요 ([docs/QA-M2.md](docs/QA-M2.md))

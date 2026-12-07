@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use chrono::{Local, NaiveDateTime, Timelike};
 use tauri::{AppHandle, Manager, Runtime};
-use tauri_plugin_notification::{Action, ActionType, NotificationExt};
+use tauri_plugin_notification::{Action, ActionPerformed, ActionType, NotificationExt};
 
 use crate::repo::{self, RepoResult};
 use crate::schedule::{self, Slot, TaskSchedule};
@@ -20,6 +20,35 @@ const SOUND: &str = "Ping";
 
 /// 깨어나는 최대 간격. 잠자기 복귀를 늦어도 이만큼 안에 알아챈다.
 const MAX_SLEEP_MS: u64 = 10_000;
+
+/// 사용자가 알림에 한 일
+#[derive(Debug, PartialEq, Eq)]
+pub enum NoticeAction {
+    Complete(String),
+    Snooze(String),
+    /// 알림 본문 클릭(tap) — 할 일 하나짜리 알림이면 그 id
+    Open(Option<String>),
+}
+
+impl From<&ActionPerformed> for NoticeAction {
+    fn from(p: &ActionPerformed) -> Self {
+        let task_id = p
+            .notification()
+            .and_then(|n| n.extra().get(EXTRA_TASK_ID))
+            .and_then(|v| v.as_str())
+            .map(str::to_owned);
+        match (p.action_id(), task_id) {
+            (ACTION_COMPLETE, Some(id)) => Self::Complete(id),
+            (ACTION_SNOOZE, Some(id)) => Self::Snooze(id),
+            (action, id) => {
+                if action != "tap" {
+                    log::warn!("unexpected notification action {action:?} (task {id:?})");
+                }
+                Self::Open(id)
+            }
+        }
+    }
+}
 
 pub fn register_actions<R: Runtime>(app: &AppHandle<R>) -> tauri_plugin_notification::Result<()> {
     app.notification().register_action_types(vec![ActionType::builder(ACTION_TYPE_TASK)
@@ -146,4 +175,41 @@ fn send<R: Runtime>(app: &AppHandle<R>, notice: Notice, sound: bool, now: NaiveD
         b = b.sound(SOUND);
     }
     b.show()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use tauri_plugin_notification::NotificationData;
+
+    /// 플러그인과 같은 경로: 보낼 때 NotificationData를 직렬화 → 응답의 notification으로 역직렬화
+    fn performed(action: &str, extra: serde_json::Value) -> ActionPerformed {
+        let data: NotificationData = serde_json::from_value(json!({
+            "id": 7,
+            "title": "보고서 쓰기",
+            "body": "아직 안 끝났어요 · 3일째",
+            "actionTypeId": ACTION_TYPE_TASK,
+            "extra": extra,
+        }))
+        .expect("NotificationData");
+        let notification = serde_json::to_value(&data).unwrap();
+        serde_json::from_value(json!({ "actionId": action, "inputValue": null, "notification": notification }))
+            .expect("ActionPerformed")
+    }
+
+    #[test]
+    fn task_id_survives_the_round_trip() {
+        let extra = json!({ EXTRA_TASK_ID: "task-1" });
+        assert_eq!(NoticeAction::from(&performed(ACTION_COMPLETE, extra.clone())), NoticeAction::Complete("task-1".into()));
+        assert_eq!(NoticeAction::from(&performed(ACTION_SNOOZE, extra.clone())), NoticeAction::Snooze("task-1".into()));
+        assert_eq!(NoticeAction::from(&performed("tap", extra)), NoticeAction::Open(Some("task-1".into())));
+    }
+
+    #[test]
+    fn grouped_notification_only_opens() {
+        assert_eq!(NoticeAction::from(&performed("tap", json!({}))), NoticeAction::Open(None));
+        // 묶음 알림엔 액션이 없지만, 혹시 와도 할 일을 건드리지 않는다
+        assert_eq!(NoticeAction::from(&performed(ACTION_COMPLETE, json!({}))), NoticeAction::Open(None));
+    }
 }

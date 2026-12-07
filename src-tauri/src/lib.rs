@@ -55,25 +55,20 @@ pub fn run() {
             scheduler::register_actions(app.handle())?;
             let handle = app.handle().clone();
             app.notification().on_action(move |performed| {
-                let task_id = performed
-                    .notification()
-                    .and_then(|n| n.extra().get(scheduler::EXTRA_TASK_ID))
-                    .and_then(|v| v.as_str())
-                    .map(str::to_owned);
                 let state = handle.state::<AppState>();
-                match (performed.action_id(), task_id) {
-                    (scheduler::ACTION_COMPLETE, Some(id)) => {
-                        let _ = commands::complete(&handle, &state, &id);
-                    }
-                    (scheduler::ACTION_SNOOZE, Some(id)) => {
-                        let _ = commands::snooze(&handle, &state, &id, true);
-                    }
-                    (_, id) => {
+                let result = match scheduler::NoticeAction::from(performed) {
+                    scheduler::NoticeAction::Complete(id) => commands::complete(&handle, &state, &id),
+                    scheduler::NoticeAction::Snooze(id) => commands::snooze(&handle, &state, &id, true),
+                    scheduler::NoticeAction::Open(id) => {
                         tray::show_popover(&handle);
                         if let Some(id) = id {
                             let _ = handle.emit("ui:focus-task", id);
                         }
+                        Ok(())
                     }
+                };
+                if let Err(e) = result {
+                    log::error!("notification action failed: {e}");
                 }
             })?;
 
