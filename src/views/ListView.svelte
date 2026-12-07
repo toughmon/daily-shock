@@ -78,8 +78,9 @@
       const i = store.active.findIndex((t) => t.id === task.id)
       selected = store.active[i + 1]?.id ?? store.active[i - 1]?.id ?? null
     }
-    completing.add(task.id) // 체크 채움 + 취소선 (≈260ms) → 목록에서 접힘
-    await sleep(260)
+    // 시안 완료 모션: 0ms 체크 채움 → 120ms 스파크 → 200ms 취소선 → 400ms 행 접힘
+    completing.add(task.id)
+    await sleep(400)
     try {
       await completeTask(task)
     } catch (err) {
@@ -187,7 +188,7 @@
     value={store.tab}
     onChange={setTab}
     options={[
-      { value: 'active', label: store.active.length ? `진행중 ${store.active.length}` : '진행중' },
+      { value: 'active', label: `진행중 ${store.active.length}` },
       { value: 'done', label: '완료' },
     ]}
   />
@@ -212,7 +213,7 @@
       </div>
     {:else}
       <div class="empty">
-        <span class="bolt"><Icon name="bolt" size={36} /></span>
+        <span class="bolt"><Icon name="bolt-line" size={40} /></span>
         <p class="empty-title">찔러줄 일이 없어요</p>
         <p class="empty-sub">할 일을 추가하면 끝낼 때까지 매일 알려드려요</p>
       </div>
@@ -282,7 +283,7 @@
     text-align: center;
   }
   .bolt {
-    color: var(--accent-ink);
+    color: var(--text-2);
     margin-bottom: var(--sm);
   }
   .empty-title {

@@ -41,10 +41,15 @@ pub fn run() {
             let conn = db::open(&dir.join(file))?;
             db::cleanup(&conn, chrono::Local::now().date_naive())?;
             let active = repo::active_count(&conn)?;
+            let onboarded = db::get_settings(&conn)?.onboarded;
             app.manage(AppState { db: Mutex::new(conn) });
 
             tray::create(app.handle())?;
             tray::set_count(app.handle(), active);
+            // 첫 실행: 온보딩을 보여주려고 팝오버를 바로 연다
+            if !onboarded {
+                tray::show_popover(app.handle());
+            }
 
             // 알림 액션: 클릭 → 팝오버, 완료 / 오늘은 그만 (F2-4, F2-5)
             scheduler::register_actions(app.handle())?;

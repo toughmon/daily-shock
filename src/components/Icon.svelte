@@ -1,6 +1,7 @@
 <script lang="ts" module>
   export type IconName =
     | 'bolt'
+    | 'bolt-line'
     | 'gear'
     | 'moon'
     | 'moon-fill'
@@ -30,7 +31,7 @@
   stroke-linejoin="round"
   aria-hidden="true"
 >
-  {#if name === 'bolt'}
+  {#if name === 'bolt' || name === 'bolt-line'}
     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
   {:else if name === 'gear'}
     <circle cx="12" cy="12" r="3" />

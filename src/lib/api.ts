@@ -39,6 +39,7 @@ export interface Settings {
   dndStart: string
   dndEnd: string
   soundEnabled: boolean
+  onboarded: boolean
 }
 
 export const api = {

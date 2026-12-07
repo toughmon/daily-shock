@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyShock — ③ 설정 · 첫 실행 온보딩</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'shock-yellow': '#FFD60A',
+        'on-shock-yellow': '#1D1D1F',
+        'heat-0': '#8E8E93',
+        'heat-1': '#FFD60A',
+        'heat-2': '#FF9F0A',
+        'light-bg': '#F6F6F6',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-secondary': '#EFEFF0',
+        'light-on-surface-secondary': '#65656A',
+        'light-border': '#E5E5E7',
+        'light-accent-ink': '#B38F00',
+        'light-heat-3': '#D43128',
+        'light-danger': '#D43128',
+        'light-success': '#24883D',
+        'light-canvas-bg': '#ECECEE',
+        'dark-bg': '#1E1E20',
+        'dark-surface': '#2A2A2D',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-secondary': '#353539',
+        'dark-on-surface-secondary': '#9D9DA1',
+        'dark-border': '#38383C',
+        'dark-accent-ink': '#FFD60A',
+        'dark-heat-3': '#FF453A',
+        'dark-danger': '#FF6961',
+        'dark-success': '#30D158',
+        'dark-canvas-bg': '#141416',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'group': '10px',
+        'window': '12px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'badge': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'badge-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'fast': '120ms',
+        'standard': '200ms',
+        'complete-collapse': '400ms',
+      },
+      transitionDelay: {
+        'fast': '0ms',
+        'standard': '0ms',
+        'complete-collapse': '0ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'standard': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'complete-collapse': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .popover-shadow-light { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06); }
+    .popover-shadow-dark { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25); }
+    .vibrancy-light { background-color: rgba(246, 246, 246, 0.92); backdrop-filter: blur(20px); }
+    .vibrancy-dark { background-color: rgba(30, 30, 32, 0.92); backdrop-filter: blur(20px); }
+  </style>
+</head>
+<body class="bg-light-canvas-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col items-center p-xl gap-2xl max-w-5xl mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="w-full flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-light-accent-ink" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">DailyShock — ③ 설정 (A. 기본) &amp; 첫 실행 온보딩</h1>
+      </div>
+      <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">SettingsView 1:1 · 360 × 520pt</span>
+    </header>
+
+    <!-- Settings Light & Dark (State A: 기본) -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-2 gap-2xl justify-items-center">
+      <!-- LIGHT SETTINGS -->
+      <div class="flex flex-col items-center gap-md">
+        <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">설정 (Light Mode · A. 기본)</span>
+        <div class="vibrancy-light popover-shadow-light rounded-window border border-light-border flex flex-col overflow-hidden" style="width: 360px; height: 520px;">
+          <header class="px-lg flex items-center gap-sm shrink-0 border-b border-light-border" style="height: 44px;">
+            <button type="button" aria-label="뒤로" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-secondary hover:text-light-on-surface hover:bg-light-surface-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">설정</h2>
+          </header>
+
+          <div class="flex-1 overflow-y-auto px-lg py-md flex flex-col gap-md">
+            <!-- Group 1: 새 할 일 기본값 -->
+            <div class="flex flex-col gap-xs">
+              <h3 class="px-xs font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">새 할 일 기본값</h3>
+              <div class="rounded-group bg-light-surface border border-light-border divide-y divide-light-border">
+                <div class="px-md py-sm flex flex-col gap-sm">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">기본 알림 시각</span>
+                  <div class="flex flex-wrap items-center gap-xs tabular-nums">
+                    <span class="inline-flex items-center gap-xs pl-sm pr-xs rounded-pill bg-light-surface border border-light-border font-body text-body-strong" style="height: 26px;" data-design-text-token="body-strong">09:00 ×</span>
+                    <span class="inline-flex items-center gap-xs pl-sm pr-xs rounded-pill bg-light-surface border border-light-border font-body text-body-strong" style="height: 26px;" data-design-text-token="body-strong">13:00 ×</span>
+                    <span class="inline-flex items-center gap-xs pl-sm pr-xs rounded-pill bg-light-surface border border-light-border font-body text-body-strong" style="height: 26px;" data-design-text-token="body-strong">18:00 ×</span>
+                    <button type="button" aria-label="기본 시각 추가" class="inline-flex items-center justify-center rounded-pill bg-light-surface border border-light-border text-light-on-surface-secondary" style="width: 26px; height: 26px;">+</button>
+                  </div>
+                </div>
+                <div class="px-md py-sm flex flex-col gap-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">기본 반복 요일</span>
+                    <span class="font-label text-label-sm text-light-on-surface-secondary">매일 · <strong class="text-light-on-surface">평일</strong> · 주말</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">월</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">화</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">수</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">목</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">금</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-light-surface border border-light-border text-light-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">토</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-light-surface border border-light-border text-light-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">일</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 2: 알림 -->
+            <div class="flex flex-col gap-xs">
+              <h3 class="px-xs font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">알림</h3>
+              <div class="rounded-group bg-light-surface border border-light-border divide-y divide-light-border">
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">방해금지</span>
+                  <button type="button" role="switch" aria-checked="true" aria-label="방해금지" class="relative inline-flex items-center rounded-pill bg-light-success" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+                  </button>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-light-on-surface-secondary" data-design-text-token="body-md">시간대</span>
+                  <div class="flex items-center gap-xs font-body text-body-md tabular-nums">
+                    <span class="px-sm py-0 rounded-sm bg-light-surface-secondary text-light-on-surface" data-design-text-token="body-md">23:00</span>
+                    <span class="text-light-on-surface-secondary">–</span>
+                    <span class="px-sm py-0 rounded-sm bg-light-surface-secondary text-light-on-surface" data-design-text-token="body-md">07:00</span>
+                  </div>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">알림 소리</span>
+                  <button type="button" role="switch" aria-checked="true" aria-label="알림 소리" class="relative inline-flex items-center rounded-pill bg-light-success" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+                  </button>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">알림 테스트</span>
+                  <button type="button" class="px-sm h-7 rounded bg-light-surface-secondary border border-light-border font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">보내보기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DARK SETTINGS -->
+      <div class="flex flex-col items-center gap-md">
+        <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">설정 (Dark Mode · A. 기본)</span>
+        <div class="vibrancy-dark popover-shadow-dark rounded-window border border-dark-border flex flex-col overflow-hidden text-dark-on-surface" style="width: 360px; height: 520px;">
+          <header class="px-lg flex items-center gap-sm shrink-0 border-b border-dark-border" style="height: 44px;">
+            <button type="button" aria-label="뒤로" class="inline-flex items-center justify-center w-7 h-7 rounded text-dark-on-surface-secondary hover:text-dark-on-surface hover:bg-dark-surface-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">설정</h2>
+          </header>
+
+          <div class="flex-1 overflow-y-auto px-lg py-md flex flex-col gap-md">
+            <!-- Group 1: 새 할 일 기본값 -->
+            <div class="flex flex-col gap-xs">
+              <h3 class="px-xs font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">새 할 일 기본값</h3>
+              <div class="rounded-group bg-dark-surface border border-dark-border divide-y divide-dark-border">
+                <div class="px-md py-sm flex flex-col gap-sm">
+                  <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">기본 알림 시각</span>
+                  <div class="flex flex-wrap items-center gap-xs tabular-nums">
+                    <span class="inline-flex items-center gap-xs pl-sm pr-xs rounded-pill bg-dark-surface border border-dark-border font-body text-body-strong" style="height: 26px;" data-design-text-token="body-strong">09:00 ×</span>
+                    <span class="inline-flex items-center gap-xs pl-sm pr-xs rounded-pill bg-dark-surface border border-dark-border font-body text-body-strong" style="height: 26px;" data-design-text-token="body-strong">13:00 ×</span>
+                    <span class="inline-flex items-center gap-xs pl-sm pr-xs rounded-pill bg-dark-surface border border-dark-border font-body text-body-strong" style="height: 26px;" data-design-text-token="body-strong">18:00 ×</span>
+                    <button type="button" aria-label="기본 시각 추가" class="inline-flex items-center justify-center rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface-secondary" style="width: 26px; height: 26px;">+</button>
+                  </div>
+                </div>
+                <div class="px-md py-sm flex flex-col gap-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">기본 반복 요일</span>
+                    <span class="font-label text-label-sm text-dark-on-surface-secondary">매일 · <strong class="text-dark-on-surface">평일</strong> · 주말</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">월</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">화</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">수</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">목</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">금</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">토</span>
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">일</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group 2: 알림 -->
+            <div class="flex flex-col gap-xs">
+              <h3 class="px-xs font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">알림</h3>
+              <div class="rounded-group bg-dark-surface border border-dark-border divide-y divide-dark-border">
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">방해금지</span>
+                  <button type="button" role="switch" aria-checked="true" aria-label="방해금지" class="relative inline-flex items-center rounded-pill bg-dark-success" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+                  </button>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-dark-on-surface-secondary" data-design-text-token="body-md">시간대</span>
+                  <div class="flex items-center gap-xs font-body text-body-md tabular-nums">
+                    <span class="px-sm py-0 rounded-sm bg-dark-surface-secondary text-dark-on-surface" data-design-text-token="body-md">23:00</span>
+                    <span class="text-dark-on-surface-secondary">–</span>
+                    <span class="px-sm py-0 rounded-sm bg-dark-surface-secondary text-dark-on-surface" data-design-text-token="body-md">07:00</span>
+                  </div>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">알림 소리</span>
+                  <button type="button" role="switch" aria-checked="true" aria-label="알림 소리" class="relative inline-flex items-center rounded-pill bg-dark-success" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+                  </button>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">알림 테스트</span>
+                  <button type="button" class="px-sm h-7 rounded bg-dark-surface-secondary border border-dark-border font-label text-label-sm text-dark-on-surface" data-design-text-token="label-sm">보내보기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- First-Run Onboarding 1-Card -->
+    <section class="w-full flex flex-col items-center gap-md">
+      <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">첫 실행 온보딩 (360×520)</span>
+      <div class="vibrancy-dark popover-shadow-dark rounded-window border border-dark-border flex flex-col items-center justify-center p-2xl text-center text-dark-on-surface gap-xl" style="width: 360px; height: 520px;">
+        <div class="w-14 h-14 rounded-group bg-dark-surface border border-dark-border flex items-center justify-center">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-md">
+          <h2 class="font-title text-title-lg text-dark-on-surface" data-design-text-token="title-lg">끝낼 때까지 매일 찔러드릴게요</h2>
+          <ul class="flex flex-col gap-xs font-body text-body-md text-dark-on-surface-secondary">
+            <li data-design-text-token="body-md">기한 없음 · 캘린더 없음</li>
+            <li data-design-text-token="body-md">정한 시각마다 조용히 알림</li>
+            <li data-design-text-token="body-md">완료해야만 멈춥니다</li>
+          </ul>
+        </div>
+        <div class="w-full flex flex-col gap-md">
+          <button type="button" class="w-full h-9 rounded bg-shock-yellow text-on-shock-yellow font-body text-body-strong" data-design-text-token="body-strong">알림 허용하기</button>
+          <p class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">로그인 시 자동으로 실행돼요 · 설정에서 끌 수 있어요</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

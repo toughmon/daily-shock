@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyShock — ① 목록 상태 · 배지 · 완료 모션</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'shock-yellow': '#FFD60A',
+        'on-shock-yellow': '#1D1D1F',
+        'heat-0': '#8E8E93',
+        'heat-1': '#FFD60A',
+        'heat-2': '#FF9F0A',
+        'light-bg': '#F6F6F6',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-secondary': '#EFEFF0',
+        'light-on-surface-secondary': '#65656A',
+        'light-border': '#E5E5E7',
+        'light-accent-ink': '#B38F00',
+        'light-heat-3': '#D43128',
+        'light-danger': '#D43128',
+        'light-success': '#24883D',
+        'light-canvas-bg': '#ECECEE',
+        'dark-bg': '#1E1E20',
+        'dark-surface': '#2A2A2D',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-secondary': '#353539',
+        'dark-on-surface-secondary': '#9D9DA1',
+        'dark-border': '#38383C',
+        'dark-accent-ink': '#FFD60A',
+        'dark-heat-3': '#FF453A',
+        'dark-danger': '#FF6961',
+        'dark-success': '#30D158',
+        'dark-canvas-bg': '#141416',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'group': '10px',
+        'window': '12px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'badge': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'badge-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'fast': '120ms',
+        'standard': '200ms',
+        'complete-collapse': '400ms',
+      },
+      transitionDelay: {
+        'fast': '0ms',
+        'standard': '0ms',
+        'complete-collapse': '0ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'standard': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'complete-collapse': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .popover-shadow-light { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06); }
+    .popover-shadow-dark { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25); }
+    .vibrancy-light { background-color: rgba(246, 246, 246, 0.92); backdrop-filter: blur(20px); }
+    .vibrancy-dark { background-color: rgba(30, 30, 32, 0.92); backdrop-filter: blur(20px); }
+  </style>
+</head>
+<body class="bg-light-canvas-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col items-center p-xl gap-2xl max-w-5xl mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="w-full flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-light-accent-ink" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">DailyShock — ① 목록 상태 · 경과일 배지 · 완료 모션</h1>
+      </div>
+      <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Empty · Permission Banner · 4-Frame Micro-interaction</span>
+    </header>
+
+    <!-- Row 1: Empty State (Light) & Permission Denied Banner (Dark) -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-2 gap-2xl justify-items-center">
+      <!-- Empty State (Light 360x520) -->
+      <div class="flex flex-col items-center gap-md">
+        <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">빈 상태 (Light Mode)</span>
+        <div class="vibrancy-light popover-shadow-light rounded-window border border-light-border flex flex-col overflow-hidden" style="width: 360px; height: 520px;">
+          <header class="px-lg flex items-center justify-between shrink-0 border-b border-light-border" style="height: 44px;">
+            <div class="inline-flex items-center p-xs rounded bg-light-surface-secondary border border-light-border">
+              <span class="px-md py-xs rounded-sm bg-light-surface text-light-on-surface font-body text-body-strong tabular-nums shadow-sm" data-design-text-token="body-strong">진행중 0</span>
+              <span class="px-md py-xs rounded-sm text-light-on-surface-secondary font-body text-body-md" data-design-text-token="body-md">완료</span>
+            </div>
+            <button type="button" aria-label="설정" class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+          </header>
+          <div class="flex-1 flex flex-col items-center justify-center px-xl text-center gap-md">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-light-on-surface-secondary" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <div class="flex flex-col gap-xs">
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">찔러줄 일이 없어요</p>
+              <p class="font-body text-body-md text-light-on-surface-secondary text-pretty" data-design-text-token="body-md">할 일을 추가하면 끝낼 때까지 매일 알려드려요</p>
+            </div>
+          </div>
+          <footer class="px-lg flex items-center shrink-0 border-t border-light-border" style="height: 48px;">
+            <div class="w-full flex items-center justify-between gap-sm h-9 px-md rounded bg-light-surface border border-light-border">
+              <span class="text-body-md text-light-on-surface-secondary" data-design-text-token="body-md">+ 할 일 추가</span>
+              <span class="text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">09·13·18 ⏎</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Notification Permission Denied Banner (Dark 360x520) -->
+      <div class="flex flex-col items-center gap-md">
+        <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">알림 권한 거부 배너 (Dark Mode)</span>
+        <div class="vibrancy-dark popover-shadow-dark rounded-window border border-dark-border flex flex-col overflow-hidden text-dark-on-surface" style="width: 360px; height: 520px;">
+          <header class="px-lg flex items-center justify-between shrink-0 border-b border-dark-border" style="height: 44px;">
+            <div class="inline-flex items-center p-xs rounded bg-dark-surface border border-dark-border">
+              <span class="px-md py-xs rounded-sm bg-dark-surface-secondary text-dark-on-surface font-body text-body-strong tabular-nums" data-design-text-token="body-strong">진행중 2</span>
+              <span class="px-md py-xs rounded-sm text-dark-on-surface-secondary font-body text-body-md" data-design-text-token="body-md">완료</span>
+            </div>
+            <button type="button" aria-label="설정" class="inline-flex items-center justify-center w-7 h-7 rounded text-dark-on-surface-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+          </header>
+
+          <!-- Slim Red Permission Banner -->
+          <div class="px-lg py-sm bg-dark-danger text-on-shock-yellow flex items-center justify-between shrink-0">
+            <span class="font-body text-body-strong" data-design-text-token="body-strong">알림이 꺼져 있어요 · 설정 열기</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+
+          <div class="flex-1 px-sm py-sm flex flex-col gap-xs">
+            <div class="relative flex items-center gap-md px-sm rounded" style="min-height: 52px;">
+              <span class="absolute left-0 top-sm bottom-sm w-1 rounded-pill bg-dark-heat-3" aria-hidden="true"></span>
+              <span class="shrink-0 w-5 h-5 rounded-pill border border-dark-on-surface-secondary"></span>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">치과 예약</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">다음 13:00 · 매일</p>
+              </div>
+              <span class="inline-flex items-center gap-xs h-5 px-sm rounded-pill bg-dark-heat-3 text-on-shock-yellow font-badge text-badge-sm tabular-nums">
+                <span data-design-text-token="badge-sm">12일째</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </span>
+            </div>
+            <div class="flex items-center gap-md px-sm rounded" style="min-height: 52px;">
+              <span class="shrink-0 w-5 h-5 rounded-pill border border-dark-on-surface-secondary"></span>
+              <div class="flex-1 min-w-0">
+                <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">보고서 쓰기</p>
+                <p class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">다음 13:00 · 평일</p>
+              </div>
+              <span class="inline-flex items-center h-5 px-sm rounded-pill bg-heat-1 text-on-shock-yellow font-badge text-badge-sm tabular-nums" data-design-text-token="badge-sm">3일째</span>
+            </div>
+          </div>
+
+          <footer class="px-lg flex items-center shrink-0 border-t border-dark-border" style="height: 48px;">
+            <div class="w-full flex items-center justify-between gap-sm h-9 px-md rounded bg-dark-surface border border-dark-border">
+              <span class="text-body-md text-dark-on-surface-secondary" data-design-text-token="body-md">+ 할 일 추가</span>
+              <span class="text-label-sm text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">09·13·18 ⏎</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: 4-Stage Badges & 4-Frame Completion Animation -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-2 gap-xl">
+      <!-- 4-Stage Badges Sheet -->
+      <div class="rounded-window bg-light-surface border border-light-border p-lg flex flex-col gap-md">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">경과일 압박 4단계 배지</h2>
+        <div class="grid grid-cols-4 gap-sm">
+          <div class="p-md rounded bg-light-bg border border-light-border flex flex-col items-center gap-sm">
+            <span class="inline-flex items-center h-5 px-sm rounded-pill bg-light-surface-secondary text-light-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">오늘</span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">0단계 · 오늘</span>
+          </div>
+          <div class="p-md rounded bg-light-bg border border-light-border flex flex-col items-center gap-sm">
+            <span class="inline-flex items-center h-5 px-sm rounded-pill bg-heat-1 text-on-shock-yellow font-badge text-badge-sm tabular-nums" data-design-text-token="badge-sm">3일째</span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">1단계 · 2–3일</span>
+          </div>
+          <div class="p-md rounded bg-light-bg border border-light-border flex flex-col items-center gap-sm">
+            <span class="inline-flex items-center h-5 px-sm rounded-pill bg-heat-2 text-on-shock-yellow font-badge text-badge-sm tabular-nums" data-design-text-token="badge-sm">5일째</span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">2단계 · 4–6일</span>
+          </div>
+          <div class="p-md rounded bg-light-bg border border-light-border flex flex-col items-center gap-sm">
+            <span class="inline-flex items-center gap-xs h-5 px-sm rounded-pill bg-light-heat-3 text-light-surface font-badge text-badge-sm tabular-nums">
+              <span data-design-text-token="badge-sm">12일째</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">3단계 · 7일+</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Completion Micro-interaction 4 Frames (0ms -> 120ms -> 200ms -> 400ms) -->
+      <div class="rounded-window bg-light-surface border border-light-border p-lg flex flex-col gap-md">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">완료 마이크로 인터랙션 (400ms)</h2>
+        <div class="flex flex-col gap-sm">
+          <!-- Frame 0ms -->
+          <div class="flex items-center gap-md px-sm py-xs rounded bg-light-bg border border-light-border">
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums w-11" data-design-text-token="label-sm">0ms</span>
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-pill bg-shock-yellow text-on-shock-yellow shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">보고서 쓰기</span>
+            <span class="ml-auto font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">노랑 채움 + 체크</span>
+          </div>
+          <!-- Frame 120ms -->
+          <div class="flex items-center gap-md px-sm py-xs rounded bg-light-bg border border-light-border">
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums w-11" data-design-text-token="label-sm">120ms</span>
+            <span class="relative inline-flex items-center justify-center w-5 h-5 rounded-pill bg-shock-yellow text-on-shock-yellow shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span class="absolute -top-1 -left-1 w-1 h-1 rounded-pill bg-shock-yellow"></span>
+              <span class="absolute -top-1 -right-1 w-1 h-1 rounded-pill bg-shock-yellow"></span>
+              <span class="absolute -bottom-1 -left-1 w-1 h-1 rounded-pill bg-shock-yellow"></span>
+              <span class="absolute -bottom-1 -right-1 w-1 h-1 rounded-pill bg-shock-yellow"></span>
+            </span>
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">보고서 쓰기</span>
+            <span class="ml-auto font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">스파크 4개</span>
+          </div>
+          <!-- Frame 200ms -->
+          <div class="flex items-center gap-md px-sm py-xs rounded bg-light-bg border border-light-border">
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums w-11" data-design-text-token="label-sm">200ms</span>
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-pill bg-shock-yellow text-on-shock-yellow shrink-0">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </span>
+            <span class="font-title text-title-md text-light-on-surface-secondary line-through" data-design-text-token="title-md">보고서 쓰기</span>
+            <span class="ml-auto font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">취소선 왼→오</span>
+          </div>
+          <!-- Frame 400ms -->
+          <div class="flex items-center justify-between px-sm py-xs rounded bg-light-bg border border-light-border">
+            <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums w-11" data-design-text-token="label-sm">400ms</span>
+            <div class="flex-1 h-1 bg-light-border rounded-pill mx-md"></div>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">행 높이 0 접힘 → 토스트</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

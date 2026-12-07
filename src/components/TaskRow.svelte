@@ -48,6 +48,7 @@
     onclick={stop(onComplete)}
   >
     <Icon name="check" size={12} stroke={2.5} />
+    <span class="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
   </button>
 
   <div class="text">
@@ -122,6 +123,7 @@
   }
 
   .check {
+    position: relative;
     flex-shrink: 0;
     width: 20px;
     height: 20px;
@@ -145,6 +147,36 @@
     transform: scale(1.12);
   }
 
+  /* 120ms: 체크 주변 대각선 4방향으로 작은 스파크 */
+  .sparks i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3px;
+    height: 3px;
+    margin: -1.5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+  }
+  .sparks i:nth-child(1) { --dx: -13px; --dy: -13px; }
+  .sparks i:nth-child(2) { --dx: 13px; --dy: -13px; }
+  .sparks i:nth-child(3) { --dx: -13px; --dy: 13px; }
+  .sparks i:nth-child(4) { --dx: 13px; --dy: 13px; }
+  .completing .sparks i {
+    animation: spark 280ms var(--ease) 120ms both;
+  }
+  @keyframes spark {
+    0% {
+      opacity: 1;
+      transform: translate(calc(var(--dx) * 0.6), calc(var(--dy) * 0.6));
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy));
+    }
+  }
+
   .text {
     flex: 1;
     min-width: 0;
@@ -159,7 +191,7 @@
   /* 완료 시 취소선이 왼→오로 그어진다 */
   .title span {
     background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px;
-    transition: background-size var(--standard) var(--ease) 60ms;
+    transition: background-size var(--standard) var(--ease) 200ms;
   }
   .completing .title span {
     background-size: 100% 1.5px;

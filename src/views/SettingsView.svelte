@@ -6,6 +6,7 @@
   import { report, store, updateSettings } from '../lib/store.svelte'
   import Icon from '../components/Icon.svelte'
   import TimeChips from '../components/TimeChips.svelte'
+  import TimePicker from '../components/TimePicker.svelte'
   import Toggle from '../components/Toggle.svelte'
   import WeekdayPicker from '../components/WeekdayPicker.svelte'
 
@@ -14,6 +15,8 @@
   let autostart = $state(false)
   let version = $state('')
   let testSent = $state(false)
+  /** 방해금지 시각 피커: 시작/끝 중 어느 쪽을 고치는지 */
+  let editing = $state<'dndStart' | 'dndEnd' | null>(null)
 
   onMount(async () => {
     try {
@@ -52,96 +55,126 @@
 
 <svelte:window onkeydown={onKey} />
 
-<header class="view-header">
-  <div class="left">
-    <button type="button" class="icon-btn" aria-label="뒤로" onclick={onBack}>
-      <Icon name="chevron-left" />
-    </button>
-    <h1>설정</h1>
-  </div>
+<header class="view-header start">
+  <button type="button" class="icon-btn" aria-label="뒤로" onclick={onBack}>
+    <Icon name="chevron-left" />
+  </button>
+  <h1>설정</h1>
 </header>
 
 {#if store.settings}
   {@const s = store.settings}
   <div class="view-body settings">
-    <p class="group-label">새 할 일 기본값</p>
-    <div class="group">
-      <div class="row stack">
-        <span>기본 알림 시각</span>
-        <TimeChips value={s.defaultAlarms} onChange={(defaultAlarms) => updateSettings({ defaultAlarms })} />
-      </div>
-      <div class="row stack">
-        <span>기본 반복 요일</span>
-        <WeekdayPicker
-          value={s.defaultWeekdays}
-          onChange={(defaultWeekdays) => updateSettings({ defaultWeekdays })}
-        />
-      </div>
-    </div>
-
-    <p class="group-label">알림</p>
-    <div class="group">
-      <div class="row">
-        <span>방해금지</span>
-        <Toggle label="방해금지" checked={s.dndEnabled} onChange={(dndEnabled) => updateSettings({ dndEnabled })} />
-      </div>
-      {#if s.dndEnabled}
-        <div class="row">
-          <span class="sub">시간대</span>
-          <span class="range">
-            <input
-              type="time"
-              aria-label="방해금지 시작"
-              value={s.dndStart}
-              onchange={(e) => e.currentTarget.value && updateSettings({ dndStart: e.currentTarget.value })}
-            />
-            –
-            <input
-              type="time"
-              aria-label="방해금지 끝"
-              value={s.dndEnd}
-              onchange={(e) => e.currentTarget.value && updateSettings({ dndEnd: e.currentTarget.value })}
-            />
-          </span>
+    <div class="group-wrap">
+      <h3>새 할 일 기본값</h3>
+      <div class="group">
+        <div class="row stack">
+          <span>기본 알림 시각</span>
+          <TimeChips
+            compact
+            value={s.defaultAlarms}
+            onChange={(defaultAlarms) => updateSettings({ defaultAlarms })}
+          />
         </div>
-      {/if}
-      <div class="row">
-        <span>알림 소리</span>
-        <Toggle label="알림 소리" checked={s.soundEnabled} onChange={(soundEnabled) => updateSettings({ soundEnabled })} />
-      </div>
-      <div class="row">
-        <span>알림 테스트</span>
-        <button type="button" class="btn-secondary" onclick={sendTest}>
-          {testSent ? '보냈어요' : '보내보기'}
-        </button>
+        <div class="row stack">
+          <WeekdayPicker
+            variant="row"
+            label="기본 반복 요일"
+            value={s.defaultWeekdays}
+            onChange={(defaultWeekdays) => updateSettings({ defaultWeekdays })}
+          />
+        </div>
       </div>
     </div>
 
-    <p class="group-label">앱</p>
-    <div class="group">
-      <div class="row">
-        <span>로그인 시 실행</span>
-        <Toggle label="로그인 시 실행" checked={autostart} onChange={setAutostart} />
+    <div class="group-wrap">
+      <h3>알림</h3>
+      <div class="group">
+        <div class="row">
+          <span>방해금지</span>
+          <Toggle
+            label="방해금지"
+            checked={s.dndEnabled}
+            onChange={(dndEnabled) => updateSettings({ dndEnabled })}
+          />
+        </div>
+        {#if s.dndEnabled}
+          <div class="row dnd">
+            <span class="sub">시간대</span>
+            <span class="range">
+              <button
+                type="button"
+                class="time"
+                class:active={editing === 'dndStart'}
+                aria-label="방해금지 시작 {s.dndStart}"
+                onclick={() => (editing = editing === 'dndStart' ? null : 'dndStart')}>{s.dndStart}</button
+              >
+              <span class="sub">–</span>
+              <button
+                type="button"
+                class="time"
+                class:active={editing === 'dndEnd'}
+                aria-label="방해금지 끝 {s.dndEnd}"
+                onclick={() => (editing = editing === 'dndEnd' ? null : 'dndEnd')}>{s.dndEnd}</button
+              >
+            </span>
+            {#if editing}
+              {@const key = editing}
+              <div class="pop">
+                {#key key}
+                  <TimePicker
+                    initial={s[key]}
+                    confirmLabel="확인"
+                    onConfirm={(t) => {
+                      updateSettings({ [key]: t })
+                      editing = null
+                    }}
+                    onCancel={() => (editing = null)}
+                  />
+                {/key}
+              </div>
+            {/if}
+          </div>
+        {/if}
+        <div class="row">
+          <span>알림 소리</span>
+          <Toggle
+            label="알림 소리"
+            checked={s.soundEnabled}
+            onChange={(soundEnabled) => updateSettings({ soundEnabled })}
+          />
+        </div>
+        <div class="row">
+          <span>알림 테스트</span>
+          <button type="button" class="test" class:sent={testSent} onclick={sendTest}>
+            {testSent ? '보냈어요' : '보내보기'}
+          </button>
+        </div>
       </div>
     </div>
 
-    <p class="note">
-      알림이 오지 않으면 시스템 설정 › 알림에서 DailyShock을 허용해 주세요.
-    </p>
+    <div class="group-wrap">
+      <h3>앱</h3>
+      <div class="group">
+        <div class="row">
+          <span>로그인 시 실행</span>
+          <Toggle label="로그인 시 실행" checked={autostart} onChange={setAutostart} />
+        </div>
+      </div>
+    </div>
+
+    <p class="note">알림이 오지 않으면 시스템 설정 › 알림에서 DailyShock을 허용해 주세요.</p>
 
     <div class="about">
       <span>DailyShock {version}</span>
-      <button type="button" class="btn-text danger" onclick={() => api.quitApp()}>DailyShock 종료</button>
+      <button type="button" class="quit" onclick={() => api.quitApp()}>DailyShock 종료</button>
     </div>
   </div>
 {/if}
 
 <style>
-  .left {
-    display: flex;
-    align-items: center;
-    gap: var(--xs);
-    margin-left: calc(-1 * var(--sm));
+  .view-header.start {
+    justify-content: flex-start;
   }
   h1 {
     margin: 0;
@@ -150,15 +183,21 @@
   }
 
   .settings {
-    padding: var(--md) var(--lg) var(--lg);
+    padding: var(--md) var(--lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--md);
   }
-  .group-label {
+  .group-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--xs);
+  }
+  h3 {
+    margin: 0;
+    padding: 0 var(--xs);
     font: var(--t-label);
     color: var(--text-2);
-    margin: var(--md) 0 var(--xs) var(--xs);
-  }
-  .group-label:first-child {
-    margin-top: 0;
   }
   .group {
     border-radius: var(--r-group);
@@ -166,12 +205,14 @@
     border: 1px solid var(--border);
   }
   .row {
+    position: relative;
     min-height: 40px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--sm);
-    padding: var(--xs) var(--md);
+    padding: 0 var(--md);
+    font: var(--t-body);
   }
   .row + .row {
     border-top: 1px solid var(--border);
@@ -180,7 +221,7 @@
     flex-direction: column;
     align-items: stretch;
     gap: var(--sm);
-    padding: var(--md);
+    padding: var(--sm) var(--md);
   }
   .sub {
     color: var(--text-2);
@@ -189,28 +230,58 @@
     display: inline-flex;
     align-items: center;
     gap: var(--xs);
-    color: var(--text-2);
   }
-  .range input {
-    font: var(--t-body);
-    color: var(--text);
-    border: 1px solid var(--border);
+  .time {
+    padding: 0 var(--sm);
     border-radius: var(--r-sm);
     background: var(--surface-2);
-    padding: 2px var(--xs);
+    font: var(--t-body);
+    color: var(--text);
+    box-shadow: 0 0 0 1px transparent;
+    transition: box-shadow var(--fast) var(--ease);
+  }
+  .time.active {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .pop {
+    position: absolute;
+    right: var(--md);
+    top: calc(100% - var(--xs));
+    z-index: 20;
+  }
+  .test {
+    height: 28px;
+    padding: 0 var(--sm);
+    border-radius: var(--r);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font: var(--t-label);
+    color: var(--text);
+  }
+  .test.sent {
+    background: var(--surface);
+    color: var(--success);
   }
   .note {
-    margin: var(--md) var(--xs) 0;
+    padding: 0 var(--xs);
     font: var(--t-label);
     color: var(--text-2);
   }
+  /* 내용이 짧으면 바닥에 붙는다 (시안 C) */
   .about {
-    margin-top: var(--xl);
+    margin-top: auto;
+    padding-bottom: var(--sm);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--sm);
+    gap: var(--xs);
+  }
+  .about span {
     font: var(--t-label);
     color: var(--text-2);
+  }
+  .quit {
+    font: var(--t-body);
+    color: var(--danger);
   }
 </style>

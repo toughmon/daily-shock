@@ -5,6 +5,7 @@
   import { refresh, store } from './lib/store.svelte'
   import DetailView from './views/DetailView.svelte'
   import ListView from './views/ListView.svelte'
+  import OnboardingView from './views/OnboardingView.svelte'
   import SettingsView from './views/SettingsView.svelte'
 
   type View = { name: 'list' } | { name: 'detail'; id: string } | { name: 'settings' }
@@ -14,7 +15,7 @@
 
   const toList = () => (view = { name: 'list' })
 
-  // 브라우저 미리보기 전용: /?done, /?detail, /?settings, /?toast
+  // 브라우저 미리보기 전용: /?done, /?detail, /?settings, /?toast, /?onboarding, /?empty
   function applyPreview() {
     const q = new URLSearchParams(location.search)
     if (q.has('done')) store.tab = 'done'
@@ -46,7 +47,9 @@
   <div class="error" role="alert">{store.error}</div>
 {/if}
 
-{#if view.name === 'list'}
+{#if store.settings && !store.settings.onboarded}
+  <OnboardingView />
+{:else if view.name === 'list'}
   <ListView
     bind:focusId
     onOpen={(id) => (view = { name: 'detail', id })}

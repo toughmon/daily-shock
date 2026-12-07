@@ -120,6 +120,8 @@ pub struct Settings {
     pub dnd_start: String,
     pub dnd_end: String,
     pub sound_enabled: bool,
+    /// 첫 실행 온보딩을 마쳤는지
+    pub onboarded: bool,
 }
 
 impl Default for Settings {
@@ -131,6 +133,7 @@ impl Default for Settings {
             dnd_start: "23:00".into(),
             dnd_end: "07:00".into(),
             sound_enabled: true,
+            onboarded: false,
         }
     }
 }

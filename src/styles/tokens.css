@@ -31,6 +31,7 @@
   --toast-bg: #1d1d1f;
   --toast-fg: #ffffff;
   --toast-border: transparent;
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
 
   /* radius */
   --r-sm: 6px;
@@ -96,5 +97,6 @@
     --toast-bg: var(--surface);
     --toast-fg: var(--text);
     --toast-border: var(--border);
+    --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25);
   }
 }

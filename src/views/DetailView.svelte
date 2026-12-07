@@ -33,6 +33,20 @@
     if (loaded && !task) onBack()
   })
 
+  /** 내용 높이에 맞춰 늘어나는 textarea */
+  function autoGrow(el: HTMLTextAreaElement) {
+    const fit = () => {
+      el.style.height = 'auto'
+      el.style.height = `${el.scrollHeight}px`
+    }
+    $effect(() => {
+      title
+      fit()
+    })
+    el.addEventListener('input', fit)
+    return () => el.removeEventListener('input', fit)
+  }
+
   function queue(patch: TaskPatch) {
     pending = { ...pending, ...patch }
     clearTimeout(timer)
@@ -115,48 +129,54 @@
 
 <header class="view-header">
   <button type="button" class="back" onclick={back}>
-    <Icon name="chevron-left" size={16} /> 목록
+    <Icon name="chevron-left" size={14} /> 목록
   </button>
   <button type="button" class="btn-primary" onclick={complete} disabled={!task}>완료</button>
 </header>
 
 {#if task}
   <div class="view-body detail">
-    <input
-      class="title"
-      bind:value={title}
-      aria-label="제목"
-      placeholder="제목"
-      oninput={() => queue({ title })}
-      onblur={() => {
-        if (!title.trim()) title = task.title
-      }}
-    />
-    <textarea
-      class="memo"
-      bind:value={memo}
-      aria-label="메모"
-      placeholder="메모 (선택)"
-      rows="3"
-      oninput={() => queue({ memo })}
-    ></textarea>
+    <div class="fields">
+      <!-- 긴 제목은 줄바꿈되도록 textarea + 자동 높이 (Enter는 줄바꿈 대신 편집 종료) -->
+      <textarea
+        class="title"
+        rows="1"
+        bind:value={title}
+        {@attach autoGrow}
+        aria-label="제목"
+        placeholder="제목"
+        oninput={() => queue({ title })}
+        onkeydown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            e.currentTarget.blur()
+          }
+        }}
+        onblur={() => {
+          if (!title.trim()) title = task.title
+        }}
+      ></textarea>
+      <textarea
+        class="memo"
+        bind:value={memo}
+        aria-label="메모"
+        placeholder="메모 (선택)"
+        rows="3"
+        oninput={() => queue({ memo })}
+      ></textarea>
+    </div>
 
     <section>
-      <p class="section-label">알림 시각</p>
+      <h2 class="section-label">알림 시각</h2>
       <TimeChips value={task.alarms} onChange={(alarms) => save({ alarms })} />
     </section>
 
-    <section>
-      <p class="section-label">반복 요일</p>
-      <WeekdayPicker value={task.weekdays} onChange={(weekdays) => save({ weekdays })} />
-    </section>
+    <WeekdayPicker label="반복 요일" value={task.weekdays} onChange={(weekdays) => save({ weekdays })} />
 
-    <section class="info">
+    <div class="info">
       <HeatBadge days={task.elapsedDays} heat={task.heat} />
-      <span>
-        {dateLabel(task.createdAt)}에 추가 · 최근 30일 알림 {task.sentCount}번
-      </span>
-    </section>
+      <span>{dateLabel(task.createdAt)}에 추가 · 최근 30일 알림 {task.sentCount}번</span>
+    </div>
   </div>
 
   <footer>
@@ -167,6 +187,7 @@
     <button
       type="button"
       class="btn-text danger"
+      class:confirming={confirmDelete}
       onclick={remove}
       onblur={() => (confirmDelete = false)}
     >
@@ -179,11 +200,11 @@
   .back {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    margin-left: calc(-1 * var(--xs));
-    padding: var(--xs);
+    gap: var(--xs);
+    margin-left: calc(-1 * var(--sm));
+    padding: var(--xs) var(--sm);
     border-radius: var(--r);
-    font: var(--t-body);
+    font: var(--t-body-strong);
     color: var(--text-2);
   }
   .back:hover {
@@ -192,39 +213,61 @@
   }
 
   .detail {
-    padding: var(--md) var(--lg) var(--lg);
+    padding: var(--lg);
     display: flex;
     flex-direction: column;
     gap: var(--lg);
   }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sm);
+  }
+  h2.section-label {
+    margin: 0;
+  }
+
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--xs);
+  }
   .title,
   .memo {
+    display: block;
     width: 100%;
-    border: 0;
-    border-radius: var(--r-sm);
     padding: var(--xs) var(--sm);
-    margin: 0 calc(-1 * var(--sm));
-    width: calc(100% + 2 * var(--sm));
-    background: none;
-    transition: background-color var(--fast) var(--ease);
+    border: 1px solid transparent;
+    border-radius: var(--r);
+    background: transparent;
+    color: var(--text);
+    resize: none;
+    transition:
+      background-color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
   }
   .title {
     font: var(--t-title-lg);
     letter-spacing: var(--ls-title-lg);
+    overflow: hidden;
   }
   .memo {
     font: var(--t-body);
-    resize: none;
-    margin-top: calc(-1 * var(--md));
+    min-height: 54px;
   }
   .title:hover,
   .memo:hover {
     background: var(--surface-2);
   }
-  .title:focus,
+  /* 시안 E: 제목 편집 중 = 노란 링 */
+  .title:focus {
+    background: var(--bg);
+    border-color: var(--border);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
   .memo:focus {
     background: var(--surface);
-    box-shadow: 0 0 0 1px var(--border);
+    border-color: var(--border);
   }
   .title::placeholder,
   .memo::placeholder {
@@ -235,6 +278,7 @@
     display: flex;
     align-items: center;
     gap: var(--sm);
+    padding-top: var(--xs);
     font: var(--t-label);
     color: var(--text-2);
   }
@@ -252,5 +296,8 @@
     display: inline-flex;
     align-items: center;
     gap: var(--xs);
+  }
+  .confirming {
+    font: var(--t-body-strong);
   }
 </style>

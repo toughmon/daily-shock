@@ -53,6 +53,7 @@ let settings: Settings = {
   dndStart: '23:00',
   dndEnd: '07:00',
   soundEnabled: true,
+  onboarded: !new URLSearchParams(location.search).has('onboarding'),
 }
 let autostart = true
 let seq = 100

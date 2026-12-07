@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyShock — ③ 설정 상태 B–E · 컴포넌트 시트</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'shock-yellow': '#FFD60A',
+        'on-shock-yellow': '#1D1D1F',
+        'heat-0': '#8E8E93',
+        'heat-1': '#FFD60A',
+        'heat-2': '#FF9F0A',
+        'light-bg': '#F6F6F6',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-secondary': '#EFEFF0',
+        'light-on-surface-secondary': '#65656A',
+        'light-border': '#E5E5E7',
+        'light-accent-ink': '#B38F00',
+        'light-heat-3': '#D43128',
+        'light-danger': '#D43128',
+        'light-success': '#24883D',
+        'light-canvas-bg': '#ECECEE',
+        'dark-bg': '#1E1E20',
+        'dark-surface': '#2A2A2D',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-secondary': '#353539',
+        'dark-on-surface-secondary': '#9D9DA1',
+        'dark-border': '#38383C',
+        'dark-accent-ink': '#FFD60A',
+        'dark-heat-3': '#FF453A',
+        'dark-danger': '#FF6961',
+        'dark-success': '#30D158',
+        'dark-canvas-bg': '#141416',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'group': '10px',
+        'window': '12px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'badge': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'badge-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'fast': '120ms',
+        'standard': '200ms',
+        'complete-collapse': '400ms',
+      },
+      transitionDelay: {
+        'fast': '0ms',
+        'standard': '0ms',
+        'complete-collapse': '0ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'standard': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'complete-collapse': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .popover-shadow-light { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06); }
+    .popover-shadow-dark { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25); }
+    .vibrancy-light { background-color: rgba(246, 246, 246, 0.92); backdrop-filter: blur(20px); }
+    .vibrancy-dark { background-color: rgba(30, 30, 32, 0.92); backdrop-filter: blur(20px); }
+  </style>
+</head>
+<body class="bg-light-canvas-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col items-center p-xl gap-2xl max-w-6xl mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="w-full flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-light-accent-ink" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">DailyShock — ③ 설정 상태 B·C·D·E &amp; 토글/그룹 시트</h1>
+      </div>
+      <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">SettingsView 1:1 State Matrix</span>
+    </header>
+
+    <!-- Row 1: State C (맨 아래까지 스크롤한 상태 Light & Dark) -->
+    <section class="w-full flex flex-col gap-md">
+      <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">C. 맨 아래 스크롤 (앱 그룹 · 시스템 설정 안내 · 버전 · 종료 버튼)</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2xl justify-items-center">
+        <!-- Light C -->
+        <div class="vibrancy-light popover-shadow-light rounded-window border border-light-border flex flex-col overflow-hidden" style="width: 360px; height: 520px;">
+          <header class="px-lg flex items-center gap-sm shrink-0 border-b border-light-border" style="height: 44px;">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-secondary">‹</span>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">설정</h3>
+          </header>
+          <div class="flex-1 px-lg py-md flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="px-xs font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">알림</span>
+              <div class="rounded-group bg-light-surface border border-light-border divide-y divide-light-border">
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">방해금지</span>
+                  <span class="relative inline-flex items-center rounded-pill bg-light-surface-secondary border border-light-border" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px;"></span>
+                  </span>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">알림 소리</span>
+                  <span class="relative inline-flex items-center rounded-pill bg-light-success" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+                  </span>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">알림 테스트</span>
+                  <span class="px-sm h-7 inline-flex items-center rounded bg-light-surface border border-light-border font-label text-label-sm text-light-success" data-design-text-token="label-sm">보냈어요</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <span class="px-xs font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">앱</span>
+              <div class="rounded-group bg-light-surface border border-light-border">
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">로그인 시 실행</span>
+                  <span class="relative inline-flex items-center rounded-pill bg-light-success" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p class="px-xs font-label text-label-sm text-light-on-surface-secondary text-pretty" data-design-text-token="label-sm">
+              알림이 오지 않으면 시스템 설정 › 알림에서 DailyShock을 허용해 주세요.
+            </p>
+
+            <div class="mt-auto pb-sm flex flex-col items-center gap-xs">
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">DailyShock 0.1.0</span>
+              <button type="button" class="font-body text-body-md text-light-danger" data-design-text-token="body-md">DailyShock 종료</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark C -->
+        <div class="vibrancy-dark popover-shadow-dark rounded-window border border-dark-border flex flex-col overflow-hidden text-dark-on-surface" style="width: 360px; height: 520px;">
+          <header class="px-lg flex items-center gap-sm shrink-0 border-b border-dark-border" style="height: 44px;">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded text-dark-on-surface-secondary">‹</span>
+            <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">설정</h3>
+          </header>
+          <div class="flex-1 px-lg py-md flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="px-xs font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">알림</span>
+              <div class="rounded-group bg-dark-surface border border-dark-border divide-y divide-dark-border">
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">방해금지</span>
+                  <span class="relative inline-flex items-center rounded-pill bg-dark-surface-secondary border border-dark-border" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px;"></span>
+                  </span>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">알림 소리</span>
+                  <span class="relative inline-flex items-center rounded-pill bg-dark-success" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+                  </span>
+                </div>
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">알림 테스트</span>
+                  <span class="px-sm h-7 inline-flex items-center rounded bg-dark-surface-secondary border border-dark-border font-label text-label-sm text-dark-success" data-design-text-token="label-sm">보냈어요</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <span class="px-xs font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">앱</span>
+              <div class="rounded-group bg-dark-surface border border-dark-border">
+                <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+                  <span class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">로그인 시 실행</span>
+                  <span class="relative inline-flex items-center rounded-pill bg-dark-success" style="width: 32px; height: 18px; padding: 2px;">
+                    <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p class="px-xs font-label text-label-sm text-dark-on-surface-secondary text-pretty" data-design-text-token="label-sm">
+              알림이 오지 않으면 시스템 설정 › 알림에서 DailyShock을 허용해 주세요.
+            </p>
+
+            <div class="mt-auto pb-sm flex flex-col items-center gap-xs">
+              <span class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">DailyShock 0.1.0</span>
+              <button type="button" class="font-body text-body-md text-dark-danger" data-design-text-token="body-md">DailyShock 종료</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: State B, D, E & Toggle Switch Component Sheet -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-2 gap-xl">
+      <!-- B & D & E Summary Card -->
+      <div class="rounded-window bg-light-surface border border-light-border p-lg flex flex-col gap-md">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">상태 B(방해금지 꺼짐) · D(보냈어요) · E(시각 피커)</h2>
+        <div class="rounded-group bg-light-bg border border-light-border divide-y divide-light-border">
+          <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">B. 방해금지 꺼짐 (시간대 행 숨김)</span>
+            <span class="relative inline-flex items-center rounded-pill bg-light-surface-secondary border border-light-border" style="width: 32px; height: 18px; padding: 2px;">
+              <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px;"></span>
+            </span>
+          </div>
+          <div class="px-md flex items-center justify-between" style="min-height: 40px;">
+            <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">D. 알림 테스트 누른 직후</span>
+            <span class="px-sm h-7 inline-flex items-center rounded bg-light-surface border border-light-border font-label text-label-sm text-light-success" data-design-text-token="label-sm">보냈어요</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggle Switch & Group Row Component Sheet -->
+      <div class="rounded-window bg-light-surface border border-light-border p-lg flex flex-col gap-md">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">토글 스위치 (32×18) · 그룹 행 컴포넌트</h2>
+        <div class="flex items-center gap-xl">
+          <div class="flex items-center gap-sm">
+            <span class="relative inline-flex items-center rounded-pill bg-light-success" style="width: 32px; height: 18px; padding: 2px;">
+              <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px; transform: translateX(14px);"></span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">On (Success)</span>
+          </div>
+          <div class="flex items-center gap-sm">
+            <span class="relative inline-flex items-center rounded-pill bg-light-surface-secondary border border-light-border" style="width: 32px; height: 18px; padding: 2px;">
+              <span class="block rounded-pill bg-light-surface shadow-sm" style="width: 14px; height: 14px;"></span>
+            </span>
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Off</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyShock — ② 상세 · 시각 피커</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'shock-yellow': '#FFD60A',
+        'on-shock-yellow': '#1D1D1F',
+        'heat-0': '#8E8E93',
+        'heat-1': '#FFD60A',
+        'heat-2': '#FF9F0A',
+        'light-bg': '#F6F6F6',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-secondary': '#EFEFF0',
+        'light-on-surface-secondary': '#65656A',
+        'light-border': '#E5E5E7',
+        'light-accent-ink': '#B38F00',
+        'light-heat-3': '#D43128',
+        'light-danger': '#D43128',
+        'light-success': '#24883D',
+        'light-canvas-bg': '#ECECEE',
+        'dark-bg': '#1E1E20',
+        'dark-surface': '#2A2A2D',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-secondary': '#353539',
+        'dark-on-surface-secondary': '#9D9DA1',
+        'dark-border': '#38383C',
+        'dark-accent-ink': '#FFD60A',
+        'dark-heat-3': '#FF453A',
+        'dark-danger': '#FF6961',
+        'dark-success': '#30D158',
+        'dark-canvas-bg': '#141416',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'group': '10px',
+        'window': '12px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'badge': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'badge-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'fast': '120ms',
+        'standard': '200ms',
+        'complete-collapse': '400ms',
+      },
+      transitionDelay: {
+        'fast': '0ms',
+        'standard': '0ms',
+        'complete-collapse': '0ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'standard': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'complete-collapse': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .popover-shadow-light { box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06); }
+    .popover-shadow-dark { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25); }
+    .vibrancy-light { background-color: rgba(246, 246, 246, 0.92); backdrop-filter: blur(20px); }
+    .vibrancy-dark { background-color: rgba(30, 30, 32, 0.92); backdrop-filter: blur(20px); }
+  </style>
+</head>
+<body class="bg-light-canvas-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col items-center justify-center p-xl gap-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="w-full max-w-4xl flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-light-accent-ink" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">DailyShock — ② 상세 (기본 · 시각 피커)</h1>
+      </div>
+      <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">360 × 520pt · 자동 저장 · Light &amp; Dark</span>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-2 gap-2xl items-start">
+      <!-- LIGHT MODE DETAIL (State A: 기본) -->
+      <section class="flex flex-col items-center gap-md">
+        <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Light Mode (A. 기본)</span>
+        <div class="vibrancy-light popover-shadow-light rounded-window border border-light-border flex flex-col overflow-hidden" style="width: 360px; height: 520px;">
+          <!-- Header (44pt) -->
+          <header class="px-lg flex items-center justify-between shrink-0 border-b border-light-border" style="height: 44px;">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded text-light-on-surface-secondary font-body text-body-strong hover:text-light-on-surface hover:bg-light-surface-secondary transition-colors duration-fast ease-fast">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <span data-design-text-token="body-strong">목록</span>
+            </button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-md h-7 rounded bg-shock-yellow text-on-shock-yellow font-body text-body-strong hover:brightness-95 transition-colors duration-fast ease-fast">
+              <span data-design-text-token="body-strong">완료</span>
+            </button>
+          </header>
+
+          <!-- Body -->
+          <div class="flex-1 overflow-y-auto px-lg py-lg flex flex-col gap-lg">
+            <!-- Inline Title & Memo -->
+            <div class="flex flex-col gap-xs">
+              <input type="text" value="보고서 쓰기" aria-label="할 일 제목" class="w-full bg-transparent border border-transparent px-sm py-xs rounded font-title text-title-lg text-light-on-surface hover:bg-light-surface-secondary focus:bg-light-surface focus:border-light-border focus:ring-0 transition-colors duration-fast">
+              <textarea rows="3" placeholder="메모 (선택)" aria-label="메모" class="w-full bg-transparent border border-transparent px-sm py-xs rounded font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-secondary resize-none hover:bg-light-surface-secondary focus:bg-light-surface focus:border-light-border focus:ring-0 transition-colors duration-fast">분기 실적 정리</textarea>
+            </div>
+
+            <!-- 알림 시각 -->
+            <section class="flex flex-col gap-sm">
+              <h2 class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">알림 시각</h2>
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="inline-flex items-center gap-xs pl-md pr-xs rounded-pill bg-light-surface border border-light-border text-light-on-surface font-body text-body-strong tabular-nums" style="height: 26px;">
+                  <span data-design-text-token="body-strong">09:00</span>
+                  <button type="button" aria-label="09:00 삭제" class="inline-flex items-center justify-center w-4 h-4 rounded-pill text-light-on-surface-secondary hover:text-light-on-surface">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </span>
+                <span class="inline-flex items-center gap-xs pl-md pr-xs rounded-pill bg-light-surface border border-light-border text-light-on-surface font-body text-body-strong tabular-nums" style="height: 26px;">
+                  <span data-design-text-token="body-strong">13:00</span>
+                  <button type="button" aria-label="13:00 삭제" class="inline-flex items-center justify-center w-4 h-4 rounded-pill text-light-on-surface-secondary hover:text-light-on-surface">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </span>
+                <span class="inline-flex items-center gap-xs pl-md pr-xs rounded-pill bg-light-surface border border-light-border text-light-on-surface font-body text-body-strong tabular-nums" style="height: 26px;">
+                  <span data-design-text-token="body-strong">18:00</span>
+                  <button type="button" aria-label="18:00 삭제" class="inline-flex items-center justify-center w-4 h-4 rounded-pill text-light-on-surface-secondary hover:text-light-on-surface">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </span>
+                <button type="button" aria-label="알림 시각 추가" class="inline-flex items-center justify-center rounded-pill bg-light-surface border border-light-border text-light-on-surface-secondary hover:text-light-on-surface hover:bg-light-surface-secondary" style="width: 26px; height: 26px;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+              </div>
+            </section>
+
+            <!-- 반복 요일 -->
+            <section class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">반복 요일</h2>
+                <div class="flex items-center gap-xs font-label text-label-sm text-light-on-surface-secondary">
+                  <button type="button" class="hover:text-light-on-surface" data-design-text-token="label-sm">매일</button>
+                  <span>·</span>
+                  <button type="button" class="text-light-on-surface font-badge text-badge-sm" data-design-text-token="badge-sm">평일</button>
+                  <span>·</span>
+                  <button type="button" class="hover:text-light-on-surface" data-design-text-token="label-sm">주말</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <button type="button" aria-pressed="true" class="w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">월</button>
+                <button type="button" aria-pressed="true" class="w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">화</button>
+                <button type="button" aria-pressed="true" class="w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">수</button>
+                <button type="button" aria-pressed="true" class="w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">목</button>
+                <button type="button" aria-pressed="true" class="w-7 h-7 rounded-pill bg-light-on-surface text-light-surface font-badge text-badge-sm" data-design-text-token="badge-sm">금</button>
+                <button type="button" aria-pressed="false" class="w-7 h-7 rounded-pill bg-light-surface border border-light-border text-light-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">토</button>
+                <button type="button" aria-pressed="false" class="w-7 h-7 rounded-pill bg-light-surface border border-light-border text-light-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">일</button>
+              </div>
+            </section>
+
+            <!-- Info Row -->
+            <div class="flex items-center gap-sm pt-xs">
+              <span class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-heat-1 text-on-shock-yellow font-badge text-badge-sm tabular-nums shrink-0" data-design-text-token="badge-sm">3일째</span>
+              <span class="font-label text-label-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="label-sm">12월 1일에 추가 · 최근 30일 알림 19번</span>
+            </div>
+          </div>
+
+          <!-- Bottom Bar (48pt) -->
+          <footer class="px-lg flex items-center justify-between shrink-0 border-t border-light-border" style="height: 48px;">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs px-md h-7 rounded bg-light-surface border border-light-border text-light-on-surface font-body text-body-md hover:bg-light-surface-secondary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <span data-design-text-token="body-md">오늘은 그만</span>
+            </button>
+            <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center px-sm h-7 rounded text-light-danger font-body text-body-md hover:bg-light-surface-secondary">
+              <span data-design-text-token="body-md">삭제</span>
+            </button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- DARK MODE DETAIL (State C: 시각 피커 열림) -->
+      <section class="flex flex-col items-center gap-md">
+        <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Dark Mode (C. 시각 피커 열림 · 19:00)</span>
+        <div class="relative vibrancy-dark popover-shadow-dark rounded-window border border-dark-border flex flex-col overflow-hidden text-dark-on-surface" style="width: 360px; height: 520px;">
+          <!-- Header (44pt) -->
+          <header class="px-lg flex items-center justify-between shrink-0 border-b border-dark-border" style="height: 44px;">
+            <button type="button" class="inline-flex items-center gap-xs px-sm py-xs rounded text-dark-on-surface-secondary font-body text-body-strong hover:text-dark-on-surface hover:bg-dark-surface-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              <span data-design-text-token="body-strong">목록</span>
+            </button>
+            <button type="button" class="inline-flex items-center justify-center px-md h-7 rounded bg-shock-yellow text-on-shock-yellow font-body text-body-strong">
+              <span data-design-text-token="body-strong">완료</span>
+            </button>
+          </header>
+
+          <!-- Body -->
+          <div class="flex-1 overflow-y-auto px-lg py-lg flex flex-col gap-lg">
+            <div class="flex flex-col gap-xs">
+              <p class="px-sm py-xs font-title text-title-lg text-dark-on-surface" data-design-text-token="title-lg">보고서 쓰기</p>
+              <p class="px-sm py-xs font-body text-body-md text-dark-on-surface-secondary" style="min-height: 54px;" data-design-text-token="body-md">분기 실적 정리</p>
+            </div>
+
+            <section class="flex flex-col gap-sm relative">
+              <h2 class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">알림 시각</h2>
+              <div class="flex flex-wrap items-center gap-sm">
+                <span class="inline-flex items-center gap-xs pl-md pr-xs rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface font-body text-body-strong tabular-nums" style="height: 26px;" data-design-text-token="body-strong">09:00 ×</span>
+                <span class="inline-flex items-center gap-xs pl-md pr-xs rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface font-body text-body-strong tabular-nums" style="height: 26px;" data-design-text-token="body-strong">13:00 ×</span>
+                <span class="inline-flex items-center gap-xs pl-md pr-xs rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface font-body text-body-strong tabular-nums" style="height: 26px;" data-design-text-token="body-strong">18:00 ×</span>
+                <button type="button" aria-label="알림 시각 추가" class="inline-flex items-center justify-center rounded-pill bg-dark-surface-secondary border border-shock-yellow text-shock-yellow" style="width: 26px; height: 26px;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+              </div>
+
+              <!-- 200px Time Picker Card -->
+              <div class="absolute right-0 top-14 z-20 rounded-group bg-dark-surface border border-dark-border popover-shadow-dark p-md flex flex-col gap-md" style="width: 200px;">
+                <div class="flex items-center justify-center gap-sm">
+                  <div class="flex flex-col items-center gap-xs">
+                    <button type="button" aria-label="시 증가" class="text-dark-on-surface-secondary hover:text-dark-on-surface font-label text-label-sm">▲</button>
+                    <span class="px-xs rounded-sm bg-dark-surface-secondary font-mono text-mono-lg text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">19</span>
+                    <button type="button" aria-label="시 감소" class="text-dark-on-surface-secondary hover:text-dark-on-surface font-label text-label-sm">▼</button>
+                  </div>
+                  <span class="font-mono text-mono-lg text-dark-on-surface-secondary" data-design-text-token="mono-lg">:</span>
+                  <div class="flex flex-col items-center gap-xs">
+                    <button type="button" aria-label="분 증가" class="text-dark-on-surface-secondary hover:text-dark-on-surface font-label text-label-sm">▲</button>
+                    <span class="px-xs rounded-sm font-mono text-mono-lg text-dark-on-surface tabular-nums" data-design-text-token="mono-lg">00</span>
+                    <button type="button" aria-label="분 감소" class="text-dark-on-surface-secondary hover:text-dark-on-surface font-label text-label-sm">▼</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between pt-xs border-t border-dark-border">
+                  <button type="button" class="font-body text-body-md text-dark-on-surface-secondary hover:text-dark-on-surface" data-design-text-token="body-md">취소</button>
+                  <button type="button" class="px-md h-7 rounded bg-shock-yellow text-on-shock-yellow font-body text-body-strong" data-design-text-token="body-strong">추가</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">반복 요일</h2>
+                <div class="flex items-center gap-xs font-label text-label-sm text-dark-on-surface-secondary">
+                  <span>매일</span><span>·</span><span class="text-dark-on-surface font-badge text-badge-sm" data-design-text-token="badge-sm">평일</span><span>·</span><span>주말</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">월</span>
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">화</span>
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">수</span>
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">목</span>
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-on-surface text-dark-surface font-badge text-badge-sm" data-design-text-token="badge-sm">금</span>
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">토</span>
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-pill bg-dark-surface border border-dark-border text-dark-on-surface-secondary font-badge text-badge-sm" data-design-text-token="badge-sm">일</span>
+              </div>
+            </section>
+
+            <div class="flex items-center gap-sm pt-xs">
+              <span class="inline-flex items-center justify-center h-5 px-sm rounded-pill bg-heat-1 text-on-shock-yellow font-badge text-badge-sm tabular-nums shrink-0" data-design-text-token="badge-sm">3일째</span>
+              <span class="font-label text-label-sm text-dark-on-surface-secondary tabular-nums" data-design-text-token="label-sm">12월 1일에 추가 · 최근 30일 알림 19번</span>
+            </div>
+          </div>
+
+          <footer class="px-lg flex items-center justify-between shrink-0 border-t border-dark-border" style="height: 48px;">
+            <button type="button" class="inline-flex items-center justify-center gap-xs px-md h-7 rounded bg-dark-surface border border-dark-border text-dark-on-surface font-body text-body-md">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <span data-design-text-token="body-md">오늘은 그만</span>
+            </button>
+            <button type="button" class="inline-flex items-center justify-center px-sm h-7 rounded text-dark-danger font-body text-body-md" data-design-text-token="body-md">삭제</button>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

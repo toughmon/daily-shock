@@ -71,6 +71,7 @@ pub fn show_popover<R: Runtime>(app: &AppHandle<R>) {
     }
     let _ = w.show();
     let _ = w.set_focus();
+    log::debug!("popover shown at {:?}", w.outer_position());
 }
 
 pub fn hide_popover<R: Runtime>(app: &AppHandle<R>) {
@@ -96,6 +97,7 @@ pub fn on_blur<R: Runtime>(app: &AppHandle<R>) {
         return;
     }
     if w.is_visible().unwrap_or(false) {
+        log::debug!("popover hidden on blur");
         LAST_BLUR_HIDE_MS.store(now_ms(), Ordering::Relaxed);
         let _ = w.hide();
     }

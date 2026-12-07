@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DailyShock — 알림 배너 · 메뉴바 · 앱 아이콘</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'shock-yellow': '#FFD60A',
+        'on-shock-yellow': '#1D1D1F',
+        'heat-0': '#8E8E93',
+        'heat-1': '#FFD60A',
+        'heat-2': '#FF9F0A',
+        'light-bg': '#F6F6F6',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1D1D1F',
+        'light-surface-secondary': '#EFEFF0',
+        'light-on-surface-secondary': '#65656A',
+        'light-border': '#E5E5E7',
+        'light-accent-ink': '#B38F00',
+        'light-heat-3': '#D43128',
+        'light-danger': '#D43128',
+        'light-success': '#24883D',
+        'light-canvas-bg': '#ECECEE',
+        'dark-bg': '#1E1E20',
+        'dark-surface': '#2A2A2D',
+        'dark-on-surface': '#F5F5F7',
+        'dark-surface-secondary': '#353539',
+        'dark-on-surface-secondary': '#9D9DA1',
+        'dark-border': '#38383C',
+        'dark-accent-ink': '#FFD60A',
+        'dark-heat-3': '#FF453A',
+        'dark-danger': '#FF6961',
+        'dark-success': '#30D158',
+        'dark-canvas-bg': '#141416',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'group': '10px',
+        'window': '12px',
+        'pill': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'badge': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'title-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-strong': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'badge-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'fast': '120ms',
+        'standard': '200ms',
+        'complete-collapse': '400ms',
+      },
+      transitionDelay: {
+        'fast': '0ms',
+        'standard': '0ms',
+        'complete-collapse': '0ms',
+      },
+      transitionTimingFunction: {
+        'fast': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'standard': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'complete-collapse': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .banner-shadow-light { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+    .banner-shadow-dark { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
+  </style>
+</head>
+<body class="bg-light-canvas-bg text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col items-center p-xl gap-2xl max-w-5xl mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="w-full flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-light-accent-ink" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        <h1 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">DailyShock — macOS 알림 배너 4종 · 메뉴바 · 앱 아이콘</h1>
+      </div>
+      <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">System Integration Assets</span>
+    </header>
+
+    <!-- 4 Notification Banners (Light & Dark) -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-2 gap-xl">
+      <!-- Light Banners -->
+      <div class="flex flex-col gap-md">
+        <h2 class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">macOS 알림 배너 (Light Mode)</h2>
+
+        <!-- 1. 단일 -->
+        <div class="rounded-group bg-light-bg border border-light-border banner-shadow-light p-md flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-bg flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">DailyShock</p>
+              <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">보고서 쓰기</p>
+              <p class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">아직 안 끝났어요 · 3일째</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-xs shrink-0 border-l border-light-border pl-md">
+            <button type="button" class="font-body text-body-strong text-light-on-surface" data-design-text-token="body-strong">완료</button>
+            <button type="button" class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">오늘은 그만</button>
+          </div>
+        </div>
+
+        <!-- 2. 위험 단계 -->
+        <div class="rounded-group bg-light-bg border border-light-border banner-shadow-light p-md flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-bg flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">DailyShock</p>
+              <p class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">치과 예약</p>
+              <p class="font-body text-body-md text-light-danger tabular-nums" data-design-text-token="body-md">12일째 그대로예요. 오늘은 끝내요</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-xs shrink-0 border-l border-light-border pl-md">
+            <button type="button" class="font-body text-body-strong text-light-on-surface" data-design-text-token="body-strong">완료</button>
+            <button type="button" class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">오늘은 그만</button>
+          </div>
+        </div>
+
+        <!-- 3. 묶음 -->
+        <div class="rounded-group bg-light-bg border border-light-border banner-shadow-light p-md flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-bg flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">DailyShock</p>
+              <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">미완료 3개</p>
+              <p class="font-body text-body-md text-light-on-surface-secondary tabular-nums" data-design-text-token="body-md">치과 예약 외 2개</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-xs shrink-0 border-l border-light-border pl-md">
+            <button type="button" class="font-body text-body-strong text-light-on-surface" data-design-text-token="body-strong">열기</button>
+          </div>
+        </div>
+
+        <!-- 4. 놓친 알림 -->
+        <div class="rounded-group bg-light-bg border border-light-border banner-shadow-light p-md flex items-center justify-between gap-md">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-bg flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">DailyShock</p>
+              <p class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">자는 동안 놓친 알림 4개</p>
+              <p class="font-body text-body-md text-light-on-surface-secondary" data-design-text-token="body-md">확인하려면 클릭</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dark Banners -->
+      <div class="flex flex-col gap-md">
+        <h2 class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">macOS 알림 배너 (Dark Mode)</h2>
+
+        <!-- 1. 단일 -->
+        <div class="rounded-group bg-dark-bg border border-dark-border banner-shadow-dark p-md flex items-center justify-between gap-md text-dark-on-surface">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-surface border border-dark-border flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">DailyShock</p>
+              <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">보고서 쓰기</p>
+              <p class="font-body text-body-md text-dark-on-surface-secondary tabular-nums" data-design-text-token="body-md">아직 안 끝났어요 · 3일째</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-xs shrink-0 border-l border-dark-border pl-md">
+            <button type="button" class="font-body text-body-strong text-dark-on-surface" data-design-text-token="body-strong">완료</button>
+            <button type="button" class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">오늘은 그만</button>
+          </div>
+        </div>
+
+        <!-- 2. 위험 단계 -->
+        <div class="rounded-group bg-dark-bg border border-dark-border banner-shadow-dark p-md flex items-center justify-between gap-md text-dark-on-surface">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-surface border border-dark-border flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">DailyShock</p>
+              <p class="font-title text-title-md text-dark-on-surface truncate" data-design-text-token="title-md">치과 예약</p>
+              <p class="font-body text-body-md text-dark-danger tabular-nums" data-design-text-token="body-md">12일째 그대로예요. 오늘은 끝내요</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-xs shrink-0 border-l border-dark-border pl-md">
+            <button type="button" class="font-body text-body-strong text-dark-on-surface" data-design-text-token="body-strong">완료</button>
+            <button type="button" class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">오늘은 그만</button>
+          </div>
+        </div>
+
+        <!-- 3. 묶음 -->
+        <div class="rounded-group bg-dark-bg border border-dark-border banner-shadow-dark p-md flex items-center justify-between gap-md text-dark-on-surface">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-surface border border-dark-border flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">DailyShock</p>
+              <p class="font-title text-title-md text-dark-on-surface tabular-nums" data-design-text-token="title-md">미완료 3개</p>
+              <p class="font-body text-body-md text-dark-on-surface-secondary tabular-nums" data-design-text-token="body-md">치과 예약 외 2개</p>
+            </div>
+          </div>
+          <div class="flex flex-col gap-xs shrink-0 border-l border-dark-border pl-md">
+            <button type="button" class="font-body text-body-strong text-dark-on-surface" data-design-text-token="body-strong">열기</button>
+          </div>
+        </div>
+
+        <!-- 4. 놓친 알림 -->
+        <div class="rounded-group bg-dark-bg border border-dark-border banner-shadow-dark p-md flex items-center justify-between gap-md text-dark-on-surface">
+          <div class="flex items-center gap-md min-w-0">
+            <div class="w-9 h-9 rounded bg-dark-surface border border-dark-border flex items-center justify-center shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-dark-on-surface-secondary" data-design-text-token="label-sm">DailyShock</p>
+              <p class="font-title text-title-md text-dark-on-surface tabular-nums" data-design-text-token="title-md">자는 동안 놓친 알림 4개</p>
+              <p class="font-body text-body-md text-dark-on-surface-secondary" data-design-text-token="body-md">확인하려면 클릭</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu Bar Icon & App Icon -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-2 gap-xl">
+      <!-- Menu Bar Strips -->
+      <div class="rounded-window bg-light-surface border border-light-border p-lg flex flex-col gap-md">
+        <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">메뉴바 아이콘 (16pt 템플릿 + 숫자)</h2>
+        <!-- Light Menu Bar -->
+        <div class="h-7 px-md rounded bg-light-bg border border-light-border flex items-center justify-end gap-md text-light-on-surface">
+          <div class="inline-flex items-center gap-xs px-xs py-xs rounded-sm bg-light-surface-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span class="font-badge text-badge-sm tabular-nums" data-design-text-token="badge-sm">3</span>
+          </div>
+          <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">12월 6일 (일) 오후 11:17</span>
+        </div>
+        <!-- Dark Menu Bar -->
+        <div class="h-7 px-md rounded bg-dark-bg border border-dark-border flex items-center justify-end gap-md text-dark-on-surface">
+          <div class="inline-flex items-center gap-xs px-xs py-xs rounded-sm bg-dark-surface-secondary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span class="font-badge text-badge-sm tabular-nums" data-design-text-token="badge-sm">3</span>
+          </div>
+          <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">12월 6일 (일) 오후 11:17</span>
+        </div>
+      </div>
+
+      <!-- App Icon -->
+      <div class="rounded-window bg-light-surface border border-light-border p-lg flex items-center gap-xl">
+        <div class="w-24 h-24 rounded-2xl bg-dark-bg border border-dark-border banner-shadow-dark flex items-center justify-center shrink-0">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor" class="text-shock-yellow" style="transform: rotate(-8deg);" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">macOS 앱 아이콘 (Big Sur+ Squircle)</h2>
+          <p class="font-body text-body-md text-light-on-surface-secondary" data-design-text-token="body-md">짙은 차콜 배경 위 약간 기울어진 굵고 단순한 Shock Yellow 번개 마크.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>
