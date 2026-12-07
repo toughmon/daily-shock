@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "팝오버 창 권한",
-  "windows": ["main"],
+  "description": "팝오버·전기쇼크 오버레이 창 권한",
+  "windows": ["main", "shock"],
   "permissions": [
     "core:default",
     "core:window:allow-hide",

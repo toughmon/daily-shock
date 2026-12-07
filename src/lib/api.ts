@@ -40,6 +40,11 @@ export interface Settings {
   dndEnd: string
   soundEnabled: boolean
   onboarded: boolean
+  /** 알림 시각에 화면 전체 전기쇼크 */
+  shockEnabled: boolean
+  /** 켜면 경과일이 shockMinDays 이상인 할 일만 */
+  shockOnlyOld: boolean
+  shockMinDays: number
 }
 
 export const api = {
@@ -58,6 +63,7 @@ export const api = {
   hidePopover: () => invoke<void>('hide_popover'),
   sendTestNotification: () => invoke<void>('send_test_notification'),
   quitApp: () => invoke<void>('quit_app'),
+  previewShock: () => invoke<void>('preview_shock'),
 }
 
 export const events = {

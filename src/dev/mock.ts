@@ -54,6 +54,9 @@ let settings: Settings = {
   dndEnd: '07:00',
   soundEnabled: true,
   onboarded: !new URLSearchParams(location.search).has('onboarding'),
+  shockEnabled: true,
+  shockOnlyOld: false,
+  shockMinDays: 7,
 }
 let autostart = true
 let seq = 100
@@ -111,6 +114,9 @@ mockIPC(
         settings = a.settings
         changed()
         return settings
+      case 'preview_shock':
+        console.info('[mock] 전기쇼크 미리보기 — 브라우저에선 /src/dev/shock-preview.html')
+        return
       case 'plugin:autostart|is_enabled':
         return autostart
       case 'plugin:autostart|enable':

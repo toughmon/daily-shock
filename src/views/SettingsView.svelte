@@ -154,6 +154,57 @@
     </div>
 
     <div class="group-wrap">
+      <h3>전기쇼크</h3>
+      <div class="group">
+        <div class="row">
+          <span>화면 전기쇼크</span>
+          <Toggle
+            label="화면 전기쇼크"
+            checked={s.shockEnabled}
+            onChange={(shockEnabled) => updateSettings({ shockEnabled })}
+          />
+        </div>
+        {#if s.shockEnabled}
+          <div class="row">
+            <span>오래된 할 일만</span>
+            <Toggle
+              label="오래된 할 일만"
+              checked={s.shockOnlyOld}
+              onChange={(shockOnlyOld) => updateSettings({ shockOnlyOld })}
+            />
+          </div>
+          {#if s.shockOnlyOld}
+            <div class="row">
+              <span class="sub">기준</span>
+              <span class="stepper">
+                <button
+                  type="button"
+                  aria-label="하루 줄이기"
+                  disabled={s.shockMinDays <= 1}
+                  onclick={() => updateSettings({ shockMinDays: s.shockMinDays - 1 })}>−</button
+                >
+                <span class="days">{s.shockMinDays}일째부터</span>
+                <button
+                  type="button"
+                  aria-label="하루 늘리기"
+                  disabled={s.shockMinDays >= 99}
+                  onclick={() => updateSettings({ shockMinDays: s.shockMinDays + 1 })}>+</button
+                >
+              </span>
+            </div>
+          {/if}
+          <div class="row">
+            <span>미리보기</span>
+            <button type="button" class="test" onclick={() => api.previewShock()}>쇼크 보내기</button>
+          </div>
+        {/if}
+      </div>
+      <p class="note">
+        알림 시각에 화면 전체에 번개가 쳐요 (1.3초, 클릭은 그대로 통과). 시스템의 "동작 줄이기"를 켜면 은은한 빛으로 바뀌어요.
+      </p>
+    </div>
+
+    <div class="group-wrap">
       <h3>앱</h3>
       <div class="group">
         <div class="row">
@@ -261,6 +312,28 @@
   .test.sent {
     background: var(--surface);
     color: var(--success);
+  }
+  .group-wrap .note {
+    margin-top: var(--xs);
+  }
+  .stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sm);
+  }
+  .stepper button {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font: var(--t-body-strong);
+    color: var(--text);
+  }
+  .stepper .days {
+    min-width: 64px;
+    text-align: center;
+    font: var(--t-body-strong);
   }
   .note {
     padding: 0 var(--xs);

@@ -87,7 +87,7 @@ enum Notice {
 
 fn tick<R: Runtime>(app: &AppHandle<R>, now: NaiveDateTime) -> RepoResult<()> {
     let state = app.state::<AppState>();
-    let (notices, sound, active) = {
+    let (notices, sound, active, shock) = {
         let conn = state.db.lock().expect("db lock poisoned");
         let settings = db::get_settings(&conn)?;
         let dnd = repo::dnd_from(&settings);
@@ -96,6 +96,8 @@ fn tick<R: Runtime>(app: &AppHandle<R>, now: NaiveDateTime) -> RepoResult<()> {
         let by_id = |id: &str| tasks.iter().find(|t| t.id == id);
 
         let mut notices = Vec::new();
+        // 이번 틱에 새로 울린 할 일 (제목, 경과일) — 전기쇼크 대상 고르기용
+        let mut fired: Vec<(String, i64)> = Vec::new();
 
         // 제시각 알림: 같은 분끼리 묶는다
         let mut by_minute: BTreeMap<NaiveDateTime, Vec<&TaskSchedule>> = BTreeMap::new();
@@ -110,6 +112,7 @@ fn tick<R: Runtime>(app: &AppHandle<R>, now: NaiveDateTime) -> RepoResult<()> {
                 .into_iter()
                 .filter(|t| repo::record_sent(&conn, &t.id, at, now, kind).unwrap_or(false))
                 .collect();
+            fired.extend(fresh.iter().map(|t| (t.title.clone(), schedule::elapsed_days(t.created, now.date()))));
             match fresh.as_slice() {
                 [] => {}
                 [t] => notices.push(Notice::Single {
@@ -123,6 +126,15 @@ fn tick<R: Runtime>(app: &AppHandle<R>, now: NaiveDateTime) -> RepoResult<()> {
                 }
             }
         }
+
+        // 전기쇼크: 제시각 알림 중 조건에 맞는 가장 오래된 하나 (놓친 알림 요약에는 터뜨리지 않는다)
+        let rule = schedule::ShockRule {
+            enabled: settings.shock_enabled,
+            only_old: settings.shock_only_old,
+            min_days: settings.shock_min_days,
+        };
+        let candidates: Vec<(&str, i64)> = fired.iter().map(|(t, d)| (t.as_str(), *d)).collect();
+        let shock = schedule::pick_shock(&candidates, &rule).map(|(t, d)| crate::shock::ShockPayload::new(t, d));
 
         // 놓친 알림: 하나로 요약
         if let Some((from, to)) = plan.missed {
@@ -138,9 +150,13 @@ fn tick<R: Runtime>(app: &AppHandle<R>, now: NaiveDateTime) -> RepoResult<()> {
         db::set_last_tick(&conn, now)?;
         // 앱 밖에서 DB가 바뀌어도(테스트 스크립트 등) 메뉴바 숫자가 1분 안에 맞춰지도록 매 틱 다시 센다
         let active = repo::active_count(&conn)?;
-        (notices, settings.sound_enabled, active)
+        (notices, settings.sound_enabled, active, shock)
     };
     crate::tray::set_count(app, active);
+
+    if let Some(payload) = shock {
+        crate::shock::fire(app, payload);
+    }
 
     for n in notices {
         if let Err(e) = send(app, n, sound, now) {

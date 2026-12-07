@@ -3,6 +3,7 @@ mod db;
 mod repo;
 mod schedule;
 mod scheduler;
+mod shock;
 mod tray;
 
 use std::sync::Mutex;
@@ -20,7 +21,14 @@ pub struct AppState {
 pub fn run() {
     tauri::Builder::default()
         // 반드시 첫 번째: 두 번째 실행은 기존 인스턴스의 팝오버를 연다 (F3-6)
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| tray::show_popover(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            // 개발 빌드 전용: `open -n DailyShock.app --args --shock-preview` 로 쇼크를 바로 확인
+            if cfg!(debug_assertions) && args.iter().any(|a| a == "--shock-preview") {
+                let _ = commands::shock_preview(app, &app.state::<AppState>());
+            } else {
+                tray::show_popover(app);
+            }
+        }))
         .plugin(
             tauri_plugin_log::Builder::default()
                 .level(if cfg!(debug_assertions) { log::LevelFilter::Debug } else { log::LevelFilter::Info })
@@ -45,6 +53,7 @@ pub fn run() {
             app.manage(AppState { db: Mutex::new(conn) });
 
             tray::create(app.handle())?;
+            shock::create(app.handle())?;
             tray::set_count(app.handle(), active);
             // 첫 실행: 온보딩을 보여주려고 팝오버를 바로 연다
             if !onboarded {
@@ -76,7 +85,7 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| match event {
-            WindowEvent::Focused(false) => tray::on_blur(window.app_handle()),
+            WindowEvent::Focused(false) if window.label() == tray::POPOVER => tray::on_blur(window.app_handle()),
             // 창을 닫아도 종료하지 않는다 (F3)
             WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
@@ -99,6 +108,9 @@ pub fn run() {
             commands::hide_popover,
             commands::send_test_notification,
             commands::quit_app,
+            commands::preview_shock,
+            commands::shock_done,
+            shock::shock_trace,
         ])
         .run(tauri::generate_context!())
         .expect("error while running DailyShock");

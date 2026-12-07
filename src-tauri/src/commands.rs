@@ -136,6 +136,9 @@ pub fn update_settings(app: AppHandle, state: State<AppState>, settings: Setting
     if !(1..=127).contains(&s.default_weekdays) {
         return Err("요일을 하나 이상 골라주세요".into());
     }
+    if !(1..=99).contains(&s.shock_min_days) {
+        return Err("기준 경과일은 1~99일이에요".into());
+    }
     if repo::parse_hm(&s.dnd_start).is_none() || repo::parse_hm(&s.dnd_end).is_none() {
         return Err("방해금지 시각 형식이 올바르지 않아요".into());
     }
@@ -165,4 +168,29 @@ pub fn send_test_notification(app: AppHandle, state: State<AppState>) -> CmdResu
 #[tauri::command]
 pub fn quit_app(app: AppHandle) {
     app.exit(0);
+}
+
+/// 설정의 "미리보기": 가장 오래된 진행중 할 일로 쇼크를 한 번 보여준다 (설정과 무관하게)
+#[tauri::command]
+pub fn preview_shock(app: AppHandle, state: State<AppState>) -> CmdResult<()> {
+    shock_preview(&app, &state).map_err(err)
+}
+
+pub fn shock_preview<R: Runtime>(app: &AppHandle<R>, state: &AppState) -> repo::RepoResult<()> {
+    let oldest = {
+        let conn = state.db.lock().expect("db lock poisoned");
+        repo::list_tasks(&conn, false, now())?.into_iter().max_by_key(|t| t.elapsed_days)
+    };
+    let payload = match oldest {
+        Some(t) => crate::shock::ShockPayload::new(t.title, t.elapsed_days),
+        None => crate::shock::ShockPayload::new("미리보기 — 이렇게 찔러드려요", 7),
+    };
+    crate::shock::fire(app, payload);
+    Ok(())
+}
+
+/// 오버레이가 효과를 다 그렸을 때
+#[tauri::command]
+pub fn shock_done(app: AppHandle) {
+    crate::shock::hide(&app);
 }

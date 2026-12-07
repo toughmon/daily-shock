@@ -155,6 +155,31 @@ pub fn next_alarm(task: &TaskSchedule, now: NaiveDateTime, dnd: &Dnd) -> Option<
 }
 
 // ---------------------------------------------------------------------------
+// 화면 전기쇼크
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Copy)]
+pub struct ShockRule {
+    pub enabled: bool,
+    /// 켜면 경과일이 min_days 이상인 할 일만
+    pub only_old: bool,
+    pub min_days: i64,
+}
+
+/// 이번 틱에 새로 울린 할 일들 (제목, 경과일) 중 쇼크로 보여줄 하나 — 가장 오래된 것.
+/// 틱당 최대 한 번만 터지도록 하나만 고른다.
+pub fn pick_shock<'a>(fired: &[(&'a str, i64)], rule: &ShockRule) -> Option<(&'a str, i64)> {
+    if !rule.enabled {
+        return None;
+    }
+    fired
+        .iter()
+        .copied()
+        .filter(|&(_, days)| !rule.only_old || days >= rule.min_days)
+        .max_by_key(|&(_, days)| days)
+}
+
+// ---------------------------------------------------------------------------
 // 알림 문구 (PRD §5)
 // ---------------------------------------------------------------------------
 
@@ -292,6 +317,18 @@ mod tests {
         assert_eq!(next_alarm(&a, dt("2026-12-07 10:00"), &dnd), Some(dt("2026-12-07 18:00")));
         a.snoozed.insert(d("2026-12-07"));
         assert_eq!(next_alarm(&a, dt("2026-12-07 10:00"), &dnd), Some(dt("2026-12-08 09:00")));
+    }
+
+    #[test]
+    fn shock_picks_oldest_and_respects_rule() {
+        let fired = [("새것", 1), ("12일", 12), ("5일", 5)];
+        let on = ShockRule { enabled: true, only_old: false, min_days: 7 };
+        assert_eq!(pick_shock(&fired, &on), Some(("12일", 12)));
+        assert_eq!(pick_shock(&fired, &ShockRule { enabled: false, ..on }), None);
+        let old = ShockRule { only_old: true, ..on };
+        assert_eq!(pick_shock(&[("5일", 5), ("새것", 1)], &old), None);
+        assert_eq!(pick_shock(&[("7일", 7)], &old), Some(("7일", 7))); // N일째부터
+        assert_eq!(pick_shock(&[], &on), None);
     }
 
     #[test]

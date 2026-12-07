@@ -122,6 +122,11 @@ pub struct Settings {
     pub sound_enabled: bool,
     /// 첫 실행 온보딩을 마쳤는지
     pub onboarded: bool,
+    /// 알림 시각에 화면 전체 전기쇼크
+    pub shock_enabled: bool,
+    /// 켜면 경과일이 shock_min_days 이상인 할 일만
+    pub shock_only_old: bool,
+    pub shock_min_days: i64,
 }
 
 impl Default for Settings {
@@ -134,6 +139,9 @@ impl Default for Settings {
             dnd_end: "07:00".into(),
             sound_enabled: true,
             onboarded: false,
+            shock_enabled: true,
+            shock_only_old: false,
+            shock_min_days: 7,
         }
     }
 }

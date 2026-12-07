@@ -32,3 +32,8 @@ chrono = { version = "0.4.45", features = ["serde"] }
 uuid = { version = "1.29.3", features = ["v7", "serde"] }
 tokio = { version = "1.54.1", features = ["time"] }
 thiserror = "2.0.21"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSScreen", "NSWindow", "NSResponder", "NSGraphics", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSGeometry", "objc2-core-foundation"] }

@@ -34,6 +34,8 @@ npm run check                          # svelte-check + tsc
 - dev 모드 알림은 발신자가 **Terminal**로 표시됨 (번들 전이라 정상). 실제 앱 이름·액션 확인은 `npm run tauri build -- --debug` 후 `.app` 실행.
 - 브라우저 미리보기: `npm run dev` 후 http://localhost:1420 — Tauri 밖이면 `src/dev/mock.ts`가 가짜 백엔드로 붙는다 (프로덕션 빌드엔 안 들어감).
   상태 지정: `/?done` `/?empty` `/?toast` `/?detail=3` `/?settings` `/?onboarding`, 여러 화면 나란히: `/src/dev/preview.html?v=list,done,detail=3,settings`
+- 전기쇼크 효과 미리보기: `npm run dev` 후 http://localhost:1420/src/dev/shock-preview.html (강도·동작 줄이기·효과음 조절, Space로 재생)
+  - 실제 앱(debug 빌드)에서 바로 터뜨리기: `open -n src-tauri/target/debug/bundle/macos/DailyShock.app --args --shock-preview`
 - 알림 수동 테스트: `scripts/notify-test.sh seed|status|clean` — 실행 중인 debug 앱의 dev DB에 단일·묶음·놓친 알림 상황을 만든다. 절차는 [docs/QA-M2.md](docs/QA-M2.md)
 - DB: `~/Library/Application Support/com.boss.dailyshock/dailyshock-dev.db` (release는 `dailyshock.db`)
 
@@ -47,6 +49,8 @@ src/                      프론트엔드 (표시만 담당)
   lib/api.ts              Rust 커맨드·이벤트 타입 래퍼
   lib/store.svelte.ts     전역 상태 (Rust에서 받은 사본 + 탭·토스트)
   lib/format.ts           경과일·다음 알림·요일 표시
+  lib/shock.ts, zap.ts    전기쇼크 번개 생성·그리기, 효과음 합성
+  ShockApp.svelte         전기쇼크 오버레이 창 페이지 (shock.html)
   styles/tokens.css       디자인 토큰 (Stitch 시안 기준)
   dev/                    브라우저 미리보기용 목업 (dev 전용)
 src-tauri/src/            백엔드 (상태·알림 로직 전부)
@@ -57,6 +61,7 @@ src-tauri/src/            백엔드 (상태·알림 로직 전부)
   repo.rs                 할 일 CRUD, TaskView
   commands.rs             웹뷰 커맨드, 변경 시 tasks:changed + 메뉴바 개수 갱신
   tray.rs                 메뉴바 아이콘·메뉴, 팝오버 토글/블러 숨김
+  shock.rs                전기쇼크 오버레이 창 (작업 중인 화면 전체, 클릭 통과, 포커스 유지, 화면보호기 레벨)
 design/                   아이콘 원본 SVG (`npx tauri icon design/app-icon.svg`)
   stitch/                 Stitch 시안 원본 — 01 목록 · 02 목록 상태 · 03–04 상세 · 05–06 설정·온보딩 · 07 알림·아이콘, DESIGN_SYSTEM.md
 ```
