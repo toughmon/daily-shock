@@ -4,10 +4,20 @@
   //   ?t=300          그 시점 한 프레임에서 멈춤 (스크린샷 비교용)
   //   ?seed=42        번개 모양 고정
   //   ?intensity=1|2|3  ?reduced  ?days=12  ?panel=0(조절판 숨김)
+  //   ?pattern=fork     번개 패턴 고정 (converge|fork|chain|arc|sky|barrage|corners)
+  //   ?theme=3          색 조합 고정 (THEMES 인덱스)
   import { onMount } from 'svelte'
   import ShockOverlay from '../components/ShockOverlay.svelte'
   import type { Heat } from '../lib/api'
-  import { randomSeed, SHOCK_DURATION, type Intensity } from '../lib/shock'
+  import {
+    PATTERN_LABELS,
+    PATTERNS,
+    randomSeed,
+    SHOCK_DURATION,
+    THEMES,
+    type Intensity,
+    type Pattern,
+  } from '../lib/shock'
 
   const q = new URLSearchParams(location.search)
   const num = (k: string) => (q.has(k) ? Number(q.get(k)) : null)
@@ -18,6 +28,10 @@
   let reducedMotion = $state(q.has('reduced') || matchMedia('(prefers-reduced-motion: reduce)').matches)
   let sound = $state(false)
   const freezeAt = num('t')
+  /** 빈 값이면 매번 시드로 고른다 */
+  let pattern = $state<Pattern | ''>((q.get('pattern') as Pattern) ?? '')
+  let theme = $state<number | ''>(num('theme') ?? '')
+  let picked = $state('')
   const showPanel = q.get('panel') !== '0'
 
   let seed = $state(num('seed') ?? randomSeed())
@@ -74,10 +88,24 @@
           <button type="button" class:on={intensity === n} onclick={() => (intensity = n)}>{['', '약', '중', '강'][n]}</button>
         {/each}
       </div>
+      <label
+        >패턴
+        <select bind:value={pattern}>
+          <option value="">무작위</option>
+          {#each PATTERNS as p (p)}<option value={p}>{PATTERN_LABELS[p]}</option>{/each}
+        </select>
+      </label>
+      <label
+        >색
+        <select bind:value={theme}>
+          <option value="">무작위</option>
+          {#each THEMES as th, i (i)}<option value={i}>{th.name}</option>{/each}
+        </select>
+      </label>
       <label class="check"><input type="checkbox" bind:checked={reducedMotion} /> 동작 줄이기</label>
       <label class="check"><input type="checkbox" bind:checked={sound} /> 효과음</label>
       <button type="button" class="play" onclick={play}>쇼크 재생 <kbd>Space</kbd></button>
-      <p class="meta">{SHOCK_DURATION}ms · seed {seed}</p>
+      <p class="meta">{SHOCK_DURATION}ms · seed {seed}<br />{picked}</p>
     </div>
   {/if}
 </div>
@@ -92,7 +120,10 @@
       {reducedMotion}
       {sound}
       {seed}
+      pattern={pattern || undefined}
+      theme={theme === '' ? undefined : theme}
       {freezeAt}
+      onScene={(info) => (picked = `${PATTERN_LABELS[info.pattern]} · ${THEMES[info.theme].name}`)}
       onDone={() => (playing = false)}
     />
   {/key}
@@ -206,6 +237,7 @@
     justify-content: space-between;
     gap: 8px;
   }
+  label select,
   label input:not([type='checkbox']) {
     width: 110px;
     padding: 4px 6px;

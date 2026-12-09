@@ -1,22 +1,40 @@
 // 화면 전체 "전기쇼크" 효과 — 번개 생성과 그리기.
 // 시각 t(ms)만으로 한 프레임을 그릴 수 있게 순수하게 둔다 (미리보기에서 특정 시점 고정·비교용).
 //
-// 연출: 화면이 살짝 어두워지고 → 가장자리에서 번개가 계단식으로 내려와 가운데 카드에 꽂힌다
-//       (귀환 섬광 → 잠깐 꺼짐 → 재점멸 → 잔광). 카드는 맞을 때마다 튕기고 테두리에 잔전류가 흐른다.
+// 연출: 화면이 살짝 어두워지고 → 번개가 가운데 카드에 꽂힌다 (리더 → 귀환 섬광 → 꺼짐 → 재점멸 → 잔상).
+//       카드는 맞을 때마다 튕기고 테두리가 달아오르며 잔전류가 흐른다.
+// 매번 다르게: 시드로 번개 패턴(PATTERNS)과 색 조합(THEMES)을 고른다.
 //
 // 오버레이 창은 투명해서 바탕 위에 빛을 "더할" 수 없다 (OS가 알파로 합성). 그래서
 //   - 번개 아래를 어둡게 눌러(스크림·어두운 후광) 흰 창 위에서도 빛으로 보이게 하고
 //   - 글로우는 저해상도 캔버스에 그려 CSS blur로 번지게 한다 (shadowBlur보다 싸고 부드럽다)
 //
-// 광과민성 안전 (WCAG 2.3.1): 넓은 면적 번쩍임은 1.3초 동안 2번, 어두워짐·밝아짐은 천천히.
+// 광과민성 안전 (WCAG 2.3.1): 넓은 면적 번쩍임은 패턴마다 최대 2번, 어두워짐·밝아짐은 천천히.
 // 동작 줄이기: 번개·번쩍임·흔들림 없이 화면이 은은하게 어두워졌다 돌아온다.
 
 export type Intensity = 1 | 2 | 3
+
+export const PATTERNS = ['converge', 'fork', 'chain', 'arc', 'sky', 'barrage', 'corners'] as const
+export type Pattern = (typeof PATTERNS)[number]
+
+export const PATTERN_LABELS: Record<Pattern, string> = {
+  converge: '사방에서',
+  fork: '갈래 번개',
+  chain: '튕기는 번개',
+  arc: '테슬라 아크',
+  sky: '하늘 가르기',
+  barrage: '난사',
+  corners: '네 모서리',
+}
 
 export interface ShockOptions {
   intensity: Intensity
   reducedMotion: boolean
   seed: number
+  /** 지정하지 않으면 시드로 고른다 */
+  pattern?: Pattern
+  /** THEMES 인덱스. 지정하지 않으면 시드로 고른다 */
+  theme?: number
 }
 
 export interface Rect {
@@ -34,43 +52,79 @@ export const GLOW_SCALE = 0.5
 export const GLOW_MARGIN = 48
 
 const CORE = '255, 255, 255'
-const EDGE = '255, 228, 150'
-const BLOOM = '255, 190, 60'
-const HOT = '255, 244, 214'
 const SHADE = '8, 6, 20'
-const AFTER = '200, 185, 255'
+
+/** 번개 색. 심은 늘 흰색이고 테두리·번짐·잔상 색이 바뀐다 */
+interface Palette {
+  edge: string
+  bloom: string
+  hot: string
+  after: string
+  /** 카드 테두리 빛 */
+  card: string
+}
+
+const PAL = {
+  gold: { edge: '255, 228, 150', bloom: '255, 190, 60', hot: '255, 244, 214', after: '200, 185, 255', card: '255, 204, 64' },
+  ice: { edge: '175, 222, 255', bloom: '70, 150, 255', hot: '226, 241, 255', after: '255, 214, 170', card: '110, 180, 255' },
+  plasma: { edge: '226, 188, 255', bloom: '160, 84, 255', hot: '242, 228, 255', after: '180, 255, 220', card: '186, 128, 255' },
+  ember: { edge: '255, 196, 166', bloom: '255, 86, 52', hot: '255, 232, 218', after: '160, 220, 255', card: '255, 116, 84' },
+  cyan: { edge: '176, 255, 246', bloom: '0, 206, 216', hot: '228, 255, 251', after: '255, 190, 230', card: '64, 226, 226' },
+  magenta: { edge: '255, 184, 236', bloom: '255, 64, 180', hot: '255, 228, 246', after: '180, 255, 240', card: '255, 104, 204' },
+} satisfies Record<string, Palette>
+
+type PalName = keyof typeof PAL
+
+/** 색 조합. 여러 색이면 번개마다 돌아가며 칠한다 (첫 색이 카드 빛) */
+export const THEMES: { name: string; pals: PalName[] }[] = [
+  { name: '골드', pals: ['gold'] },
+  { name: '아이스', pals: ['ice'] },
+  { name: '플라즈마', pals: ['plasma'] },
+  { name: '골드 + 아이스', pals: ['gold', 'ice'] },
+  { name: '아이스 + 플라즈마', pals: ['ice', 'plasma'] },
+  { name: '네온', pals: ['cyan', 'magenta'] },
+  { name: '불꽃', pals: ['ember', 'gold'] },
+  { name: '오로라', pals: ['cyan', 'plasma', 'ice'] },
+  { name: '삼색', pals: ['gold', 'ice', 'plasma'] },
+]
 
 interface Pt {
   x: number
   y: number
 }
 
+const JITS = 4
+
 /** 번개 한 가닥. 뿌리 w0에서 끝 w1로 가늘어진다 */
 interface Channel {
   pts: Pt[]
-  /** 재점멸 때 모양이 살짝 바뀌도록 미리 만든 흔들림 두 벌 */
-  jit: [Pt[], Pt[]]
+  /** 재점멸·아크 때 모양이 살짝 바뀌도록 미리 만든 흔들림 여러 벌 */
+  jit: Pt[][]
   w0: number
   w1: number
-  /** 리더(계단식 진행) 안에서 이 가닥이 자라기 시작하는 지점과 길이 (0..1) */
+  /** 리더(진행) 안에서 이 가닥이 자라기 시작하는 지점과 길이 (0..1) */
   from: number
   span: number
 }
 
+/** major: 재점멸까지, minor: 한 번 번쩍, arc: 지지직 이어지는 아크 */
+type Kind = 'major' | 'minor' | 'arc'
+
 interface Strike {
+  kind: Kind
   channels: Channel[]
   root: Pt
-  hit: Pt
-  /** 리더 시작 */
+  /** 카드에 꽂히는 지점들 (없으면 카드를 안 때린다) */
+  hits: Pt[]
+  /** 튕긴 자리 — 꽂힌 자리처럼 번쩍이지만 카드를 흔들지는 않는다 */
+  nodes?: Pt[]
   start: number
-  /** 리더가 카드에 닿기까지 */
   lead: number
   /** 귀환 섬광 뒤 빛이 남는 시간 */
   life: number
-  /** 재점멸까지 하는 주 번개인지 */
-  major: boolean
-  /** 화면 전체 번쩍임을 동반하는지 (전체에서 최대 2번) */
+  /** 화면 전체 번쩍임 세기 (패턴 전체에서 최대 2번) */
   flash: number
+  pal: Palette
 }
 
 interface Spark {
@@ -90,9 +144,14 @@ export interface Scene {
   /** 화면 크기 배율 — 큰 모니터에서 번개·카드를 키운다 */
   u: number
   opts: ShockOptions
+  pattern: Pattern
+  theme: number
+  /** 카드 테두리 빛 'r, g, b' */
+  accent: string
   card: Rect
   strikes: Strike[]
   sparks: Spark[]
+  sparkPal: Palette
   impacts: Impact[]
 }
 
@@ -113,6 +172,7 @@ export const randomSeed = () => Math.floor(Math.random() * 2 ** 32)
 const smooth = (x: number) => x * x * (3 - 2 * x)
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
 const dist = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y)
+const lerp = (a: Pt, b: Pt, k: number): Pt => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k })
 
 /** 중점 변위로 들쭉날쭉한 경로. 2^depth+1개의 점 */
 function jag(a: Pt, b: Pt, depth: number, rough: number, rand: () => number): Pt[] {
@@ -135,59 +195,82 @@ function jitter(n: number, amp: number, rand: () => number): Pt[] {
   })
 }
 
-/** 번개 줄기와 곁가지를 재귀로 만든다 */
-function grow(
+interface BoltOpts {
+  /** 경로의 거칠기 (길이 대비) */
+  rough?: number
+  /** 곁가지 많고 적음 */
+  branchy?: number
+  /** 흔들림 크기 (아크는 크게) */
+  shake?: number
+}
+
+/**
+ * 경유점을 잇는 번개 줄기와 곁가지를 재귀로 만든다.
+ * level 0: 줄기(곁가지 2~4개), 1: 곁가지(0~2개), 2: 잔가지
+ */
+function bolt(
   out: Channel[],
-  a: Pt,
-  b: Pt,
+  way: Pt[],
   w0: number,
   w1: number,
   from: number,
   span: number,
   level: number,
   rand: () => number,
+  o: BoltOpts = {},
 ) {
-  const len = dist(a, b)
-  const pts = jag(a, b, level === 0 ? 8 : 6, len * (level === 0 ? 0.2 : 0.3), rand)
-  const amp = 2 + w0
-  out.push({ pts, jit: [jitter(pts.length, amp, rand), jitter(pts.length, amp, rand)], w0, w1, from, span })
+  const rough = o.rough ?? (level === 0 ? 0.2 : 0.3)
+  const pts: Pt[] = []
+  let total = 0
+  for (let i = 0; i < way.length - 1; i++) {
+    const len = dist(way[i], way[i + 1])
+    total += len
+    const depth = level === 0 ? (len > 500 ? 8 : 7) : len > 200 ? 6 : 5
+    const leg = jag(way[i], way[i + 1], depth, len * rough, rand)
+    pts.push(...(i === 0 ? leg : leg.slice(1)))
+  }
+  const amp = (2 + w0) * (o.shake ?? 1)
+  out.push({ pts, jit: Array.from({ length: JITS }, () => jitter(pts.length, amp, rand)), w0, w1, from, span })
   if (level >= 2) return
 
-  const n = level === 0 ? 2 + Math.floor(rand() * 3) : Math.floor(rand() * 2.2)
-  const dir = Math.atan2(b.y - a.y, b.x - a.x)
+  const many = o.branchy ?? 1
+  const n = Math.round((level === 0 ? 2 + rand() * 2.5 : rand() * 2.2) * many)
   for (let j = 0; j < n; j++) {
-    const f = 0.12 + rand() * 0.6
+    const f = 0.1 + rand() * 0.65
     const i = Math.floor(f * (pts.length - 1))
     const start = pts[i]
-    const ang = dir + (rand() < 0.5 ? -1 : 1) * (0.35 + rand() * 0.55)
-    const bl = len * (1 - f) * (0.35 + rand() * 0.4)
+    const next = pts[Math.min(pts.length - 1, i + 4)]
+    const dir = Math.atan2(next.y - start.y, next.x - start.x)
+    const ang = dir + (rand() < 0.5 ? -1 : 1) * (0.35 + rand() * 0.6)
+    const bl = Math.min(total * (1 - f), 700) * (0.3 + rand() * 0.4)
     const end = { x: start.x + Math.cos(ang) * bl, y: start.y + Math.sin(ang) * bl }
     const wAt = w0 + (w1 - w0) * f
-    grow(out, start, end, wAt * (0.45 + rand() * 0.15), 0.15, from + span * f, span * (1 - f) * 0.9, level + 1, rand)
+    bolt(out, [start, end], wAt * (0.45 + rand() * 0.15), 0.15, from + span * f, span * (1 - f) * 0.9, level + 1, rand, {
+      shake: o.shake,
+    })
   }
 }
 
-/** 화면 가장자리 side(0 위, 1 오른쪽, 2 아래, 3 왼쪽)의 임의 지점 (살짝 화면 밖) */
-function edgePoint(w: number, h: number, side: number, rand: () => number): Pt {
-  const u = 0.1 + rand() * 0.8
+/** 화면 가장자리 side(0 위, 1 오른쪽, 2 아래, 3 왼쪽)의 지점 u(0..1) (살짝 화면 밖) */
+function edgeAt(w: number, h: number, side: number, u: number): Pt {
   if (side === 0) return { x: u * w, y: -12 }
   if (side === 1) return { x: w + 12, y: u * h }
   if (side === 2) return { x: u * w, y: h + 12 }
   return { x: -12, y: u * h }
 }
 
-/** 카드 테두리에서 root 쪽을 향한 지점. 번개 끝이 카드 밑으로 살짝 파고든다 */
-function hitPoint(card: Rect, root: Pt, rand: () => number): Pt {
+const edgePoint = (w: number, h: number, side: number, rand: () => number) => edgeAt(w, h, side, 0.1 + rand() * 0.8)
+
+/** 카드 테두리에서 from 쪽을 향한 지점. 번개 끝이 카드 밑으로 살짝 파고든다 */
+function hitPoint(card: Rect, from: Pt, rand: () => number): Pt {
   const cx = card.x + card.w / 2
   const cy = card.y + card.h / 2
-  const dx = root.x - cx
-  const dy = root.y - cy
-  // 광선이 사각형과 만나는 지점
+  const dx = from.x - cx
+  const dy = from.y - cy
   const s = 1 / Math.max(Math.abs(dx) / (card.w / 2), Math.abs(dy) / (card.h / 2))
   const along = (rand() - 0.5) * 0.5
   const inset = 8
   if (Math.abs(dx) / card.w > Math.abs(dy) / card.h) {
-    // 좌우 변
     return { x: cx + Math.sign(dx) * (card.w / 2 - inset), y: cy + dy * s + along * card.h * 0.5 }
   }
   return { x: cx + dx * s + along * card.w * 0.6, y: cy + Math.sign(dy) * (card.h / 2 - inset) }
@@ -233,50 +316,267 @@ export function defaultCard(w: number, h: number): Rect {
   return { x: (w - cw) / 2, y: h * 0.44 - ch / 2, w: cw, h: ch }
 }
 
+// ── 패턴 ────────────────────────────────────────────────────────────
+
+interface Ctx {
+  w: number
+  h: number
+  u: number
+  card: Rect
+  /** 1..3 */
+  n: Intensity
+  rand: () => number
+  /** k번째 번개의 색 */
+  pal: (k: number) => Palette
+  add: (s: Omit<Strike, 'life'> & { life?: number }) => void
+}
+
+const LIFE: Record<Kind, number> = { major: 520, minor: 340, arc: 560 }
+
+/** 굵기: 주 번개 / 보조 */
+const W_MAJOR = 2.6
+const W_MINOR = 1.7
+
+/** 가장자리 한 곳에서 카드로 꽂히는 번개 하나 */
+function single(c: Ctx, k: number, side: number, start: number, lead: number, kind: Kind, flash = 0, o: BoltOpts = {}) {
+  const root = edgePoint(c.w, c.h, side, c.rand)
+  const hit = hitPoint(c.card, root, c.rand)
+  const w0 = ((kind === 'minor' ? W_MINOR : W_MAJOR) + c.n * 0.25) * c.u
+  const channels: Channel[] = []
+  bolt(channels, [root, hit], w0, w0 * 0.4, 0, 1, kind === 'minor' ? 1 : 0, c.rand, o)
+  c.add({ kind, channels, root, hits: [hit], start, lead, flash, pal: c.pal(k) })
+}
+
+/** 시각에 ±j ms 흔들림 */
+const jt = (c: Ctx, t: number, j = 15) => Math.max(0, t + (c.rand() - 0.5) * 2 * j)
+
+/** 사방에서: 위에서 하나, 다른 변들에서 차례로 */
+function converge(c: Ctx) {
+  const sides = [3, 1, 2, 0, 3, 1].sort(() => c.rand() - 0.5)
+  single(c, 0, c.rand() < 0.7 ? 0 : 2, 30, 70, 'major', 1)
+  const extra: [number, number, Kind, number][] = [
+    [150, 40, 'minor', 0],
+    [280, 50, 'major', 0.6],
+    [390, 35, 'minor', 0],
+    [215, 40, 'minor', 0],
+    [470, 35, 'minor', 0],
+  ]
+  const use = { 1: [1], 2: [0, 1, 2], 3: [0, 3, 1, 2, 4] }[c.n]
+  use.forEach((i, k) => {
+    const [s, l, kind, flash] = extra[i]
+    single(c, k + 1, sides[k], jt(c, s), l, kind, flash)
+  })
+}
+
+/** 갈래 번개: 굵은 줄기 하나가 내려오다 여러 갈래로 갈라져 카드 윗변을 때린다 */
+function fork(c: Ctx) {
+  const { card, rand } = c
+  const top = rand() < 0.75
+  const root = edgeAt(c.w, c.h, top ? 0 : 2, 0.3 + rand() * 0.4)
+  const cx = card.x + card.w / 2
+  const edgeY = top ? card.y + 8 : card.y + card.h - 8
+  const split = lerp(root, { x: cx + (rand() - 0.5) * card.w * 0.3, y: edgeY }, 0.5 + rand() * 0.15)
+  const nf = c.n + 1
+  const w0 = (W_MAJOR + 0.8 + c.n * 0.3) * c.u
+  const channels: Channel[] = []
+  bolt(channels, [root, split], w0, w0 * 0.8, 0, 0.5, 0, rand, { branchy: 0.6 })
+  const hits: Pt[] = []
+  for (let i = 0; i < nf; i++) {
+    const hx = card.x + card.w * (0.12 + (0.76 * (i + 0.2 + rand() * 0.6)) / nf)
+    const hit = { x: hx, y: edgeY }
+    hits.push(hit)
+    bolt(channels, [split, hit], w0 * (0.5 + rand() * 0.15), w0 * 0.25, 0.5, 0.5, 1, rand)
+  }
+  c.add({ kind: 'major', channels, root, hits, start: 30, lead: 90, flash: 1, pal: c.pal(0) })
+  // 반대쪽에서 한 번 더
+  single(c, 1, top ? 2 : 0, jt(c, 330), 45, 'major', 0.6)
+  if (c.n >= 2) single(c, 2, rand() < 0.5 ? 1 : 3, jt(c, 210), 35, 'minor')
+  if (c.n >= 3) single(c, 3, rand() < 0.5 ? 1 : 3, jt(c, 440), 35, 'minor')
+}
+
+/** 튕기는 번개: 화면 위를 지그재그로 튕기며 건너와 카드에 꽂힌다 */
+function chain(c: Ctx) {
+  const { w, h, card, rand } = c
+  const go = (k: number, fromLeft: boolean, start: number, flash: number) => {
+    const root = edgeAt(w, h, fromLeft ? 3 : 1, 0.15 + rand() * 0.7)
+    const hops = 1 + Math.floor(rand() * 2)
+    const way = [root]
+    // 위·아래로 번갈아 튕기되, 높이·간격은 들쭉날쭉하게
+    const up = rand() < 0.5
+    for (let i = 0; i < hops; i++) {
+      const fx = (i + 0.6 + rand() * 0.6) / (hops + 1)
+      const x = fromLeft ? fx * (card.x + card.w * 0.3) : w - fx * (w - card.x - card.w * 0.7)
+      const top = (i % 2 === 0) === up
+      const y = top ? h * (0.18 + rand() * 0.2) : h * (0.58 + rand() * 0.2)
+      way.push({ x, y })
+    }
+    const hit = hitPoint(card, way[way.length - 1], rand)
+    way.push(hit)
+    const w0 = (W_MAJOR + c.n * 0.25) * c.u
+    const channels: Channel[] = []
+    bolt(channels, way, w0, w0 * 0.55, 0, 1, 0, rand, { rough: 0.24, branchy: 1.4 })
+    c.add({ kind: 'major', channels, root, hits: [hit], nodes: way.slice(1, -1), start, lead: 150, flash, pal: c.pal(k) })
+  }
+  const left = rand() < 0.5
+  go(0, left, 20, 1)
+  go(1, !left, jt(c, 300), 0.6)
+  if (c.n >= 2) single(c, 2, rand() < 0.5 ? 0 : 2, jt(c, 230), 35, 'minor')
+  if (c.n >= 3) single(c, 3, rand() < 0.5 ? 0 : 2, jt(c, 470), 35, 'minor')
+}
+
+/** 테슬라 아크: 양옆에서 카드로 이어진 아크가 지지직 계속 튄다 */
+function arc(c: Ctx) {
+  const { w, h, card, rand } = c
+  const cy = card.y + card.h / 2
+  const one = (k: number, side: number, start: number, flash: number) => {
+    const root = side === 1 || side === 3 ? edgeAt(w, h, side, clamp01(cy / h + (rand() - 0.5) * 0.25)) : edgeAt(w, h, side, 0.35 + rand() * 0.3)
+    const hit = hitPoint(card, root, rand)
+    const w0 = (W_MAJOR - 0.3 + c.n * 0.2) * c.u
+    const channels: Channel[] = []
+    bolt(channels, [root, hit], w0, w0 * 0.6, 0, 1, 0, rand, { rough: 0.13, branchy: 0.7, shake: 2.6 })
+    c.add({ kind: 'arc', channels, root, hits: [hit], start, lead: 30, flash, pal: c.pal(k) })
+  }
+  one(0, 3, 30, 1)
+  one(1, 1, jt(c, 55, 10), 0)
+  if (c.n >= 2) {
+    one(2, 0, jt(c, 230), 0)
+    one(3, 2, jt(c, 260), 0)
+  }
+  single(c, 4, rand() < 0.5 ? 0 : 2, jt(c, 330), 40, 'major', 0.6)
+  if (c.n >= 3) single(c, 5, rand() < 0.5 ? 1 : 3, jt(c, 470), 35, 'minor')
+}
+
+/** 하늘 가르기: 위쪽을 가로지르는 번개에서 줄기가 떨어져 카드에 꽂힌다 */
+function sky(c: Ctx) {
+  const { w, h, card, rand } = c
+  const ltr = rand() < 0.5
+  const y0 = h * (0.06 + rand() * 0.1)
+  const a = { x: ltr ? -12 : w + 12, y: y0 }
+  const b = { x: ltr ? w + 12 : -12, y: h * (0.05 + rand() * 0.14) }
+  const mid = { x: w * (0.4 + rand() * 0.2), y: h * (0.12 + rand() * 0.12) }
+  const w0 = (W_MAJOR + c.n * 0.25) * c.u
+  const sheet: Channel[] = []
+  bolt(sheet, [a, mid, b], w0 * 0.9, w0 * 0.5, 0, 1, 0, rand, { rough: 0.14, branchy: 2.2 })
+  c.add({ kind: 'major', channels: sheet, root: mid, hits: [], start: 20, lead: 130, flash: 1, pal: c.pal(0) })
+
+  const main = sheet[0].pts
+  const drop = (k: number, f: number, start: number, kind: Kind, flash: number) => {
+    const root = main[Math.floor(f * (main.length - 1))]
+    const hit = hitPoint(card, root, rand)
+    const channels: Channel[] = []
+    const dw = (kind === 'minor' ? W_MINOR : W_MAJOR) * c.u
+    bolt(channels, [root, hit], dw, dw * 0.4, 0, 1, kind === 'minor' ? 1 : 0, rand)
+    c.add({ kind, channels, root, hits: [hit], start, lead: 45, flash, pal: c.pal(k) })
+  }
+  drop(1, 0.35 + rand() * 0.3, jt(c, 170, 10), 'major', 0.7)
+  if (c.n >= 2) drop(2, ltr ? 0.75 : 0.25, jt(c, 300), 'minor', 0)
+  if (c.n >= 2) single(c, 3, 2, jt(c, 380), 40, 'minor')
+  if (c.n >= 3) drop(4, ltr ? 0.15 : 0.85, jt(c, 450), 'minor', 0)
+}
+
+/** 난사: 짧고 가는 번개가 여기저기서 빠르게 쏟아진다 */
+function barrage(c: Ctx) {
+  const count = [0, 5, 8, 11][c.n]
+  const mid = Math.floor(count / 2)
+  for (let k = 0; k < count; k++) {
+    const start = 30 + (k / count) * 480 + c.rand() * 30
+    const kind: Kind = k === 0 || k === mid ? 'major' : 'minor'
+    single(c, k, Math.floor(c.rand() * 4), start, 22 + c.rand() * 20, kind, k === 0 ? 1 : k === mid ? 0.6 : 0, {
+      branchy: 0.6,
+    })
+  }
+}
+
+/** 네 모서리: 화면 네 귀퉁이에서 카드 네 귀퉁이로 거의 동시에 */
+function corners(c: Ctx) {
+  const { w, h, card } = c
+  const roots = [
+    { x: -12, y: -12 },
+    { x: w + 12, y: -12 },
+    { x: w + 12, y: h + 12 },
+    { x: -12, y: h + 12 },
+  ]
+  const hits = [
+    { x: card.x + 10, y: card.y + 10 },
+    { x: card.x + card.w - 10, y: card.y + 10 },
+    { x: card.x + card.w - 10, y: card.y + card.h - 10 },
+    { x: card.x + 10, y: card.y + card.h - 10 },
+  ]
+  const order = [0, 1, 2, 3].sort(() => c.rand() - 0.5)
+  order.forEach((i, k) => {
+    const w0 = (W_MAJOR - 0.2 + c.n * 0.25) * c.u
+    const channels: Channel[] = []
+    bolt(channels, [roots[i], hits[i]], w0, w0 * 0.4, 0, 1, 0, c.rand)
+    c.add({ kind: 'major', channels, root: roots[i], hits: [hits[i]], start: 30 + k * 28, lead: 60, flash: k === 0 ? 1 : 0, pal: c.pal(k) })
+  })
+  single(c, 4, c.rand() < 0.5 ? 0 : 2, jt(c, 360), 40, 'major', 0.6)
+  if (c.n >= 3) {
+    single(c, 5, 1, jt(c, 440), 35, 'minor')
+    single(c, 6, 3, jt(c, 490), 35, 'minor')
+  }
+}
+
+const BUILDERS: Record<Pattern, (c: Ctx) => void> = { converge, fork, chain, arc, sky, barrage, corners }
+
 export function createScene(w: number, h: number, opts: ShockOptions, card: Rect = defaultCard(w, h)): Scene {
   const rand = rng(opts.seed)
   const u = uiScale(w, h)
+  const pattern = opts.pattern ?? PATTERNS[Math.floor(rand() * PATTERNS.length)]
+  const theme = opts.theme ?? Math.floor(rand() * THEMES.length)
+  const pals = THEMES[theme % THEMES.length].pals.map((p) => PAL[p])
   const strikes: Strike[] = []
   const sparks: Spark[] = []
   const impacts: Impact[] = []
 
   if (!opts.reducedMotion) {
-    // [리더 시작, 리더 길이, 주 번개?, 번쩍임 세기] — 번쩍임은 0번(100ms)과 2번(330ms)만
-    const plan: [number, number, boolean, number][] = [
-      [30, 70, true, 1],
-      [150, 40, false, 0],
-      [280, 50, true, 0.6],
-      [390, 35, false, 0],
-      [215, 40, false, 0],
-      [470, 35, false, 0],
-    ]
-    const use = { 1: [0, 2], 2: [0, 1, 2, 3], 3: [0, 1, 4, 2, 3, 5] }[opts.intensity]
-    // 주 번개는 위에서, 나머지는 돌아가며 다른 변에서
-    const sides = [0, 3, 1, 2, 3, 1]
-    use.forEach((pi, k) => {
-      const [start, lead, major, flash] = plan[pi]
-      const side = k === 0 ? 0 : sides[(k + Math.floor(rand() * 2)) % sides.length]
-      const root = edgePoint(w, h, side, rand)
-      const hit = hitPoint(card, root, rand)
-      const base = ((major ? 2.6 : 1.7) + opts.intensity * 0.25) * u
-      const channels: Channel[] = []
-      grow(channels, root, hit, base, base * 0.4, 0, 1, major ? 0 : 1, rand)
-      const life = major ? 520 : 340
-      strikes.push({ channels, root, hit, start, lead, life, major, flash })
-      impacts.push({ t: start + lead, strength: major ? (k === 0 ? 1 : 0.65) : 0.3 })
-    })
+    const ctx: Ctx = {
+      w,
+      h,
+      u,
+      card,
+      n: opts.intensity,
+      rand,
+      pal: (k) => pals[k % pals.length],
+      add: (s) => strikes.push({ ...s, life: s.life ?? LIFE[s.kind] }),
+    }
+    BUILDERS[pattern](ctx)
+
+    let first = true
+    for (const s of strikes) {
+      if (!s.hits.length) continue
+      const t = s.start + s.lead
+      const strength = s.kind === 'minor' ? 0.3 : first ? 1 : 0.65
+      first = false
+      impacts.push({ t, strength })
+      // 아크는 붙어 있는 동안 카드가 계속 떨린다
+      if (s.kind === 'arc') for (let d = 90; d < 420; d += 90) impacts.push({ t: t + d, strength: 0.22 })
+    }
     impacts.sort((a, b) => a.t - b.t)
 
     // 첫 충격부터 600ms 동안 카드 테두리에 잔전류
-    const first = impacts[0].t
+    const t0 = impacts[0]?.t ?? 100
     const count = [0, 5, 9, 13][opts.intensity]
     for (let i = 0; i < count; i++) {
-      const s = first + 20 + (i / count) * 560 + rand() * 40
-      sparks.push(makeSpark(card, s, rand))
+      sparks.push(makeSpark(card, t0 + 20 + (i / count) * 560 + rand() * 40, rand))
     }
   }
-  return { w, h, u, opts, card, strikes, sparks, impacts }
+  return {
+    w,
+    h,
+    u,
+    opts,
+    pattern,
+    theme,
+    accent: pals[0].card,
+    card,
+    strikes,
+    sparks,
+    sparkPal: pals[pals.length - 1],
+    impacts,
+  }
 }
+
+// ── 그리기 ──────────────────────────────────────────────────────────
 
 /** 빠르게 올랐다 지수적으로 사그라드는 펄스 */
 function pulse(t: number, attack: number, decay: number): number {
@@ -285,24 +585,39 @@ function pulse(t: number, attack: number, decay: number): number {
   return Math.exp(-(t - attack) / decay)
 }
 
-type Light = { a: number; reveal: number; variant: 0 | 1 | null; boost: number }
+/** 0..1 결정적 잡음 */
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+
+type Light = { a: number; reveal: number; variant: number | null; boost: number }
 
 /**
- * 번개 하나의 밝기. 리더(계단식 진행) → 귀환 섬광 → 꺼짐 → 재점멸 → 사그라듦 → 잔상
- * reveal: 리더가 얼마나 내려왔는지 (0..1), variant: 흔들림 모양
+ * 번개 하나의 밝기. 리더(계단식 진행) → 귀환 섬광 → 꺼짐 → 재점멸 → 사그라듦 → 잔상(a < 0)
+ * reveal: 리더가 얼마나 진행했는지 (0..1), variant: 흔들림 모양
  */
 function strikeLight(s: Strike, t: number): Light | null {
   const l = t - s.start
   if (l < 0) return null
   if (l < s.lead) {
-    // 계단식: 6번에 걸쳐 툭툭 내려온다
     const steps = 6
     const p = l / s.lead
     const reveal = (Math.floor(p * steps) + smooth((p * steps) % 1) * 0.35) / steps
     return { a: 0.35, reveal, variant: null, boost: 0 }
   }
   const r = l - s.lead
-  if (s.major) {
+  if (s.kind === 'arc') {
+    if (r < 40) return { a: 1, reveal: 1, variant: null, boost: 1 - r / 40 }
+    const hold = s.life - 160
+    if (r < hold) {
+      // 30ms마다 모양이 바뀌며 지직거린다. 가끔 확 약해진다
+      const step = Math.floor(r / 30)
+      const n = hash(step + s.start)
+      return { a: n < 0.15 ? 0.25 : 0.62 + 0.38 * n, reveal: 1, variant: step % JITS, boost: n > 0.85 ? 0.3 : 0 }
+    }
+    if (r < s.life) return { a: 0.7 * (1 - (r - hold) / 160), reveal: 1, variant: Math.floor(r / 30) % JITS, boost: 0 }
+  } else if (s.kind === 'major') {
     if (r < 40) return { a: 1, reveal: 1, variant: null, boost: 1 - r / 40 }
     if (r < 70) return { a: 0.2, reveal: 1, variant: 0, boost: 0 }
     if (r < 115) return { a: 0.95, reveal: 1, variant: 0, boost: 0.4 * (1 - (r - 70) / 45) }
@@ -313,7 +628,7 @@ function strikeLight(s: Strike, t: number): Light | null {
     if (r < 60) return { a: 0.18, reveal: 1, variant: 0, boost: 0 }
     if (r < s.life) return { a: 0.8 * Math.exp(-(r - 60) / 90), reveal: 1, variant: 0, boost: 0 }
   }
-  // 망막 잔상: 보랏빛으로 남았다 사라진다
+  // 망막 잔상: 보색 기운으로 남았다 사라진다
   const after = r - s.life
   if (after < 260) return { a: -0.16 * (1 - after / 260), reveal: 1, variant: 1, boost: 0 }
   return null
@@ -324,7 +639,8 @@ function shadeEnvelope(s: Strike, t: number): number {
   const l = t - s.start
   if (l < 0) return 0
   const rise = smooth(clamp01(l / (s.lead + 40)))
-  const fall = smooth(clamp01(1 - (l - s.lead - 40) / 220))
+  const tail = s.kind === 'arc' ? s.life - 200 : 40
+  const fall = smooth(clamp01(1 - (l - s.lead - tail) / 220))
   return rise * fall
 }
 
@@ -341,11 +657,11 @@ function scrimLevel(t: number, reduced: boolean): number {
 }
 
 /** 보이는 만큼의 점 (흔들림 적용) */
-function visiblePts(c: Channel, reveal: number, variant: 0 | 1 | null): Pt[] {
+function visiblePts(c: Channel, reveal: number, variant: number | null): Pt[] {
   const k = clamp01((reveal - c.from) / Math.max(c.span, 0.001))
   if (k <= 0) return []
   const n = Math.max(2, Math.ceil(k * (c.pts.length - 1)) + 1)
-  const j = variant === null ? null : c.jit[variant]
+  const j = variant === null ? null : c.jit[variant % c.jit.length]
   const out: Pt[] = new Array(Math.min(n, c.pts.length))
   for (let i = 0; i < out.length; i++) {
     const p = c.pts[i]
@@ -409,7 +725,7 @@ export function drawScene(layers: Layers, scene: Scene, t: number) {
   glow.lineJoin = core.lineJoin = 'round'
   glow.lineCap = core.lineCap = 'round'
 
-  // 2) 화면 번쩍임 (최대 2번): 번개 뿌리와 카드 사이에서 퍼지는 따뜻한 빛
+  // 2) 화면 번쩍임 (최대 2번): 번개 뿌리와 카드 사이에서 퍼지는 빛
   for (const s of scene.strikes) {
     if (!s.flash) continue
     const f = pulse(t - s.start - s.lead, 18, 140) * s.flash * k
@@ -417,9 +733,9 @@ export function drawScene(layers: Layers, scene: Scene, t: number) {
     const fx = (s.root.x + cx) / 2
     const fy = (s.root.y + cy) / 2
     const g = glow.createRadialGradient(fx, fy, 0, fx, fy, Math.hypot(w, h) * 0.7)
-    g.addColorStop(0, `rgba(${HOT}, ${0.3 * f})`)
-    g.addColorStop(0.5, `rgba(${HOT}, ${0.1 * f})`)
-    g.addColorStop(1, `rgba(${HOT}, 0)`)
+    g.addColorStop(0, `rgba(${s.pal.hot}, ${0.3 * f})`)
+    g.addColorStop(0.5, `rgba(${s.pal.hot}, ${0.1 * f})`)
+    g.addColorStop(1, `rgba(${s.pal.hot}, 0)`)
     glow.fillStyle = g
     glow.fillRect(-M, -M, w + 2 * M, h + 2 * M)
   }
@@ -449,47 +765,51 @@ export function drawScene(layers: Layers, scene: Scene, t: number) {
     const after = L.a < 0
     const a = Math.abs(L.a)
     if (a < 0.02) continue
+    const { pal } = s
     const wb = 1 + L.boost * 0.35
     for (const c of s.channels) {
       const pts = visiblePts(c, L.reveal, L.variant)
       if (pts.length < 2) continue
       if (after) {
-        core.strokeStyle = `rgba(${AFTER}, ${a})`
+        core.strokeStyle = `rgba(${pal.after}, ${a})`
         taper(core, pts, c.pts.length, c.w0, c.w1, 0.8)
         continue
       }
-      glow.strokeStyle = `rgba(${BLOOM}, ${0.55 * a})`
+      glow.strokeStyle = `rgba(${pal.bloom}, ${0.55 * a})`
       taper(glow, pts, c.pts.length, c.w0 * 7, c.w1 * 5, wb)
-      glow.strokeStyle = `rgba(${HOT}, ${0.7 * a})`
+      glow.strokeStyle = `rgba(${pal.hot}, ${0.7 * a})`
       taper(glow, pts, c.pts.length, c.w0 * 2.6, c.w1 * 2, wb)
-      core.strokeStyle = `rgba(${EDGE}, ${0.85 * a})`
+      core.strokeStyle = `rgba(${pal.edge}, ${0.85 * a})`
       taper(core, pts, c.pts.length, c.w0 * 1.9, c.w1 * 1.6, wb)
       core.strokeStyle = `rgba(${CORE}, ${a})`
       taper(core, pts, c.pts.length, c.w0 * 0.85, c.w1 * 0.7, wb)
     }
     // 꽂힌 자리의 섬광
     if (L.reveal >= 1 && L.boost > 0) {
-      const r = (s.major ? 44 : 26) * u * (0.7 + 0.5 * L.boost)
-      const g = glow.createRadialGradient(s.hit.x, s.hit.y, 0, s.hit.x, s.hit.y, r)
-      g.addColorStop(0, `rgba(${CORE}, ${0.85 * L.boost})`)
-      g.addColorStop(0.4, `rgba(${HOT}, ${0.35 * L.boost})`)
-      g.addColorStop(1, `rgba(${HOT}, 0)`)
-      glow.fillStyle = g
-      glow.fillRect(s.hit.x - r, s.hit.y - r, r * 2, r * 2)
+      for (const [i, hit] of [...s.hits, ...(s.nodes ?? [])].entries()) {
+        const r = (s.kind === 'minor' || i >= s.hits.length ? 26 : 44) * u * (0.7 + 0.5 * L.boost)
+        const g = glow.createRadialGradient(hit.x, hit.y, 0, hit.x, hit.y, r)
+        g.addColorStop(0, `rgba(${CORE}, ${0.85 * L.boost})`)
+        g.addColorStop(0.4, `rgba(${pal.hot}, ${0.35 * L.boost})`)
+        g.addColorStop(1, `rgba(${pal.hot}, 0)`)
+        glow.fillStyle = g
+        glow.fillRect(hit.x - r, hit.y - r, r * 2, r * 2)
+      }
     }
   }
 
   // 5) 카드 테두리 잔전류
-  for (const sp of scene.sparks) {
-    const l = t - sp.start
-    if (l < 0 || l > sp.life) continue
-    const a = l < 12 ? 1 : l < 22 ? 0.25 : 0.9 * (1 - (l - 22) / (sp.life - 22))
-    glow.strokeStyle = `rgba(${BLOOM}, ${0.6 * a})`
-    taper(glow, sp.pts, sp.pts.length, 6, 4, u)
-    core.strokeStyle = `rgba(${EDGE}, ${0.9 * a})`
-    taper(core, sp.pts, sp.pts.length, 1.8, 1.2, u)
+  const sp = scene.sparkPal
+  for (const s of scene.sparks) {
+    const l = t - s.start
+    if (l < 0 || l > s.life) continue
+    const a = l < 12 ? 1 : l < 22 ? 0.25 : 0.9 * (1 - (l - 22) / (s.life - 22))
+    glow.strokeStyle = `rgba(${sp.bloom}, ${0.6 * a})`
+    taper(glow, s.pts, s.pts.length, 6, 4, u)
+    core.strokeStyle = `rgba(${sp.edge}, ${0.9 * a})`
+    taper(core, s.pts, s.pts.length, 1.8, 1.2, u)
     core.strokeStyle = `rgba(${CORE}, ${a})`
-    taper(core, sp.pts, sp.pts.length, 0.8, 0.6, u)
+    taper(core, s.pts, s.pts.length, 0.8, 0.6, u)
   }
   glow.globalCompositeOperation = 'source-over'
 }

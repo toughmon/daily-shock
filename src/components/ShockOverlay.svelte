@@ -13,6 +13,7 @@
     SHOCK_DURATION,
     type CardState,
     type Intensity,
+    type Pattern,
     uiScale,
   } from '../lib/shock'
   import { playZap } from '../lib/zap'
@@ -27,7 +28,10 @@
     reducedMotion = false,
     sound = false,
     seed,
+    pattern,
+    theme,
     freezeAt = null,
+    onScene,
     onDone,
   }: {
     title: string
@@ -37,6 +41,11 @@
     reducedMotion?: boolean
     sound?: boolean
     seed: number
+    /** 미리보기용: 번개 패턴·색 조합 고정 (없으면 시드로 고른다) */
+    pattern?: Pattern
+    theme?: number
+    /** 미리보기용: 고른 패턴·색 조합을 알려 준다 */
+    onScene?: (info: { pattern: Pattern; theme: number }) => void
     /** 미리보기용: 이 시점(ms)의 한 프레임만 그리고 멈춘다 */
     freezeAt?: number | null
     /** 재생이 끝나면. 프레임 수와 가장 긴 프레임 간격(ms)을 함께 준다 */
@@ -49,6 +58,8 @@
   /** 큰 모니터에서 카드를 키우는 배율 (번개 굵기와 같은 기준) */
   const u = uiScale(window.innerWidth, window.innerHeight)
   let card = $state<CardState>({ opacity: 0, dx: 0, dy: 0, scale: 1, charge: 0, blur: 0 })
+  /** 카드 테두리 빛 색 — 번개 색 조합의 첫 색 */
+  let accent = $state('255, 204, 64')
 
   onMount(() => {
     const w = window.innerWidth
@@ -73,7 +84,9 @@
       w: el.offsetWidth,
       h: el.offsetHeight,
     }
-    const scene = createScene(w, h, { intensity, reducedMotion, seed }, rect)
+    const scene = createScene(w, h, { intensity, reducedMotion, seed, pattern, theme }, rect)
+    accent = scene.accent
+    onScene?.({ pattern: scene.pattern, theme: scene.theme })
     const layers = { glow, core }
 
     const render = (t: number) => {
@@ -116,6 +129,7 @@
     style:transform="translate(-50%, -50%) translate({card.dx}px, {card.dy}px) scale({card.scale})"
     style:filter={card.blur > 0.05 ? `blur(${card.blur}px)` : null}
     style:--charge={card.charge}
+    style:--accent={accent}
   >
     <span class="mark"><Icon name="bolt" size={Math.round(26 * u)} /></span>
     <div class="text">
@@ -155,7 +169,6 @@
 
   /* 크기는 모두 --u(화면 배율)를 곱한다 — transform scale은 글자를 흐리게 만든다 */
   .card {
-    --gold: 255, 204, 64;
     position: absolute;
     left: 50%;
     top: 44%;
@@ -171,8 +184,8 @@
       rgba(24, 24, 27, 0.9);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 0 0 1px rgba(var(--gold), calc(0.14 + 0.6 * var(--charge))),
-      0 0 calc((18px + 46px * var(--charge)) * var(--u)) rgba(var(--gold), calc(0.45 * var(--charge))),
+      0 0 0 1px rgba(var(--accent), calc(0.14 + 0.6 * var(--charge))),
+      0 0 calc((18px + 46px * var(--charge)) * var(--u)) rgba(var(--accent), calc(0.45 * var(--charge))),
       0 calc(28px * var(--u)) calc(70px * var(--u)) rgba(0, 0, 0, 0.55),
       0 4px 14px rgba(0, 0, 0, 0.35);
     color: #f5f5f7;
@@ -191,13 +204,13 @@
     place-items: center;
     border-radius: calc(15px * var(--u));
     background:
-      radial-gradient(circle at 50% 40%, rgba(var(--gold), calc(0.1 + 0.25 * var(--charge))), transparent 70%),
+      radial-gradient(circle at 50% 40%, rgba(var(--accent), calc(0.1 + 0.25 * var(--charge))), transparent 70%),
       linear-gradient(180deg, #2e2e32, #1f1f22);
     box-shadow:
       inset 0 0 0 1px rgba(255, 255, 255, 0.07),
       inset 0 1px 0 rgba(255, 255, 255, 0.08);
     color: #ffd60a;
-    filter: drop-shadow(0 0 calc(10px * var(--charge)) rgba(var(--gold), 0.8));
+    filter: drop-shadow(0 0 calc(10px * var(--charge)) rgba(var(--accent), 0.8));
   }
   .text {
     min-width: 0;
