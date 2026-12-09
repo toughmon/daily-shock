@@ -36,8 +36,8 @@
     return () => unlisten.then((f) => f())
   })
 
-  function done() {
-    trace('done')
+  function done({ frames, maxGap }: { frames: number; maxGap: number }) {
+    trace(`done frames=${frames} maxGap=${maxGap}ms`)
     current = null
     invoke('shock_done')
   }
